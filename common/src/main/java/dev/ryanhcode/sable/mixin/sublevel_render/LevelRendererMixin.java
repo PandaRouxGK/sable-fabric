@@ -2,9 +2,11 @@ package dev.ryanhcode.sable.mixin.sublevel_render;
 
 import dev.ryanhcode.sable.api.sublevel.ClientSubLevelContainer;
 import dev.ryanhcode.sable.SableClient;
+import dev.ryanhcode.sable.api.render.SablePlotTerrainHooks;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.mixinterface.PlotTerrainRenderStateExtension;
 import dev.ryanhcode.sable.sublevel.render.dispatcher.SubLevelRenderDispatcher;
+import dev.ryanhcode.sable.sublevel.render.vanilla.PlotSectionMesh;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -17,6 +19,9 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Mixin(LevelExtractor.class)
 public class LevelRendererMixin {
@@ -33,7 +38,11 @@ public class LevelRendererMixin {
         if (this.level != null) ((PlotTerrainRenderStateExtension) this.levelRenderState).sable$setWaterOcclusion(
                 SableClient.WATER_OCCLUSION_RENDERER.extract(this.level, this.levelRenderState.cameraRenderState, this.levelRenderState.worldPartialTicks));
         final ClientSubLevelContainer container = this.level == null ? null : SubLevelContainer.getContainer(this.level);
-        if (container != null) ((PlotTerrainRenderStateExtension) this.levelRenderState).sable$setPlotTerrain(
+        final List<PlotSectionMesh.Snapshot> terrain = new ArrayList<>();
+        if (container != null) terrain.addAll(
                 SubLevelRenderDispatcher.get().extractTerrain(container.getAllSubLevels(), camera, this.levelRenderState.worldPartialTicks));
+        if (this.level != null) SablePlotTerrainHooks.collect(
+                this.level, camera, this.levelRenderState.worldPartialTicks, terrain);
+        ((PlotTerrainRenderStateExtension) this.levelRenderState).sable$setPlotTerrain(List.copyOf(terrain));
     }
 }
