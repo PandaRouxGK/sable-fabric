@@ -141,7 +141,17 @@ public abstract class SubLevelContainer {
      * Called every tick for the plotgrid.
      */
     public void tick() {
-        this.allSubLevels.forEach(SubLevel::tick);
+        // Ticking a sub-level can add or remove other sub-levels: splitting assembles new bodies
+        // out of the blocks that were broken off, and a body whose plot emptied is queued for
+        // removal. ReferenceArrayList trims its backing array when it shrinks, so ticking the live
+        // list made forEach run past the end (ArrayIndexOutOfBoundsException) and crashed the
+        // server as soon as a sub-level was broken apart. Tick a snapshot: bodies added during the
+        // tick start at the next tick, and ones removed meanwhile are skipped.
+        for (final SubLevel subLevel : new ArrayList<>(this.allSubLevels)) {
+            if (!subLevel.isRemoved()) {
+                subLevel.tick();
+            }
+        }
         this.processSubLevelRemovals();
 
         this.observers.forEach(observer -> observer.tick(this));
@@ -151,7 +161,8 @@ public abstract class SubLevelContainer {
      * Processes & follows through on queued sub-level removals
      */
     public void processSubLevelRemovals() {
-        for (final SubLevel subLevel : this.allSubLevels) {
+        // Removing inside this loop shrinks the very list being iterated, so walk a snapshot too.
+        for (final SubLevel subLevel : new ArrayList<>(this.allSubLevels)) {
             if (subLevel instanceof final ServerSubLevel serverSubLevel) {
                 if (!serverSubLevel.isRemoved() && serverSubLevel.getMassTracker().isInvalid()) {
                     serverSubLevel.getPlot().destroyAllBlocks();
