@@ -180,7 +180,7 @@
     "entity.entity_unloading.PersistentEntitySectionManagerMixin",
     "entity.falling_block.FallingBlockEntityMixin",
     "entity.projectile.ProjectileMixin",
-    "entity.server_entities_tick.ChunkMapMixin",
+    "entity.server_entities_tick.ServerChunkCacheMixin",
     "entity.server_entities_tick.ServerLevelMixin",
     "entity.sublevels_block_sky.SubLevelsBlockSkyMixin",
     "entity.tamed_teleport.TamableAnimalMixin",

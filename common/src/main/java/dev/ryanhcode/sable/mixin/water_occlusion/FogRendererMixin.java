@@ -16,8 +16,8 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(FogRenderer.class)
 public class FogRendererMixin {
 
-    @WrapOperation(method = "*", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getFluidInCamera()Lnet/minecraft/world/level/material/FogType;"))
-    private static FogType sable$getFluidinCamera(final Camera instance, final Operation<FogType> original) {
+    @WrapOperation(method = "*", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getFogType()Lnet/minecraft/world/level/material/FogType;"))
+    private static FogType sable$getFogType(final Camera instance, final Operation<FogType> original) {
         final CameraWaterOcclusionExtension camera = (CameraWaterOcclusionExtension) Minecraft.getInstance().gameRenderer.mainCamera();
         camera.sable$setIgnoreOcclusion(true);
         final FogType type = original.call(instance);

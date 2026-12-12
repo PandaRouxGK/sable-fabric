@@ -37,8 +37,8 @@ public abstract class CameraMixin {
     @Shadow public abstract Camera.NearPlane getNearPlane(float fov);
     @Shadow public abstract float getFov();
 
-    @Inject(method = "getFluidInCamera", at = @At("RETURN"), cancellable = true)
-    public void sable$getFluidInCamera(final CallbackInfoReturnable<FogType> cir) {
+    @Inject(method = "getFogType", at = @At("RETURN"), cancellable = true)
+    public void sable$getFogType(final CallbackInfoReturnable<FogType> cir) {
         if (cir.getReturnValue() == FogType.NONE) {
             final BoundingBox3d bounds = new BoundingBox3d(this.position.x - 0.5, this.position.y - 0.5, this.position.z - 0.5,
                     this.position.x + 0.5, this.position.y + 0.5, this.position.z + 0.5);

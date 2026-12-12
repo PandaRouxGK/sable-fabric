@@ -49,7 +49,7 @@ public abstract class PlayerMixin extends LivingEntity {
         upDeltaMovement.set(dir.mul(dir.dot(deltaMovement.x, deltaMovement.y, deltaMovement.z)));
     }
 
-    @Redirect(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V", ordinal = 1))
+    @Redirect(method = "travel", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V"))
     private void sable$modifyTravelSetDeltaMovement(final Player instance,
                                                     final Vec3 movement,
                                                     @Share("upDir") final LocalRef<Vector3d> upDir,

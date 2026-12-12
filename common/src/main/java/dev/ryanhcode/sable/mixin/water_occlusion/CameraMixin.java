@@ -25,8 +25,8 @@ public class CameraMixin implements CameraWaterOcclusionExtension {
     @Unique
     private boolean sable$ignoreOcclusion = false;
 
-    @ModifyReturnValue(method = "getFluidInCamera", at = @At("RETURN"))
-    public FogType sable$getFluidInCamera(final FogType original) {
+    @ModifyReturnValue(method = "getFogType", at = @At("RETURN"))
+    public FogType sable$getFogType(final FogType original) {
         if (this.sable$ignoreOcclusion) {
             return original;
         }

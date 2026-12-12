@@ -22,7 +22,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -31,17 +30,6 @@ public abstract class LocalPlayerMixin extends Player {
 
     public LocalPlayerMixin(final Level level, final BlockPos blockPos, final float f, final GameProfile gameProfile) {
         super(level, gameProfile);
-    }
-
-    @Redirect(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;add(DDD)Lnet/minecraft/world/phys/Vec3;", ordinal =  0))
-    private Vec3 sable$modifyFlightDir(final Vec3 instance, final double x, final double y, final double z) {
-        final Quaterniondc orientation = EntitySubLevelUtil.getCustomEntityOrientation(this, 1.0f);
-        if (orientation == null) {
-            return instance.add(x, y, z);
-        }
-
-        final Vector3d dir = orientation.transform(new Vector3d(x, y, z));
-        return instance.add(dir.x, dir.y, dir.z);
     }
 
     @Unique

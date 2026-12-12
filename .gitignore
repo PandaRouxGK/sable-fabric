@@ -153,3 +153,6 @@ macos/*.dmg
 /native-*.json
 /NATIVE_*.md
 /PORTING_*.md
+
+# Python bytecode from the local test helpers
+__pycache__/

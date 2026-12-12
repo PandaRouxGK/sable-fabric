@@ -1,6 +1,7 @@
 package dev.ryanhcode.sable.mixin.entity.entities_in_blocks;
 
 import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.api.entity.EntitySubLevelUtil;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.CrashReport;
@@ -8,6 +9,7 @@ import net.minecraft.CrashReportCategory;
 import net.minecraft.CrashReportUtil;
 import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import java.util.List;
@@ -18,7 +20,11 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.joml.Quaterniondc;
+import org.joml.Vector3d;
+import net.minecraft.world.phys.Vec3;
 
 @Mixin(Entity.class)
 public abstract class EntityMixin {
@@ -36,7 +42,22 @@ public abstract class EntityMixin {
     public abstract boolean isAffectedByBlocks();
 
     @Shadow
-    protected abstract void onInsideBlock(BlockState blockState);
+    protected abstract void onInsideBlock(BlockState blockState, java.util.function.BooleanSupplier centerInsideBlock);
+
+    /** Creative flight follows the sub-level orientation the player stands on. */
+    @ModifyVariable(method = "moveRelative(FLnet/minecraft/world/phys/Vec3;)V", at = @At("HEAD"), argsOnly = true)
+    private Vec3 sable$rotateFlightInput(final Vec3 input) {
+        final Entity self = (Entity) (Object) this;
+        if (!(self instanceof final LocalPlayer player) || !player.getAbilities().flying) {
+            return input;
+        }
+        final Quaterniondc orientation = EntitySubLevelUtil.getCustomEntityOrientation(self, 1.0f);
+        if (orientation == null) {
+            return input;
+        }
+        final Vector3d dir = orientation.transform(new Vector3d(input.x, input.y, input.z));
+        return new Vec3(dir.x, dir.y, dir.z);
+    }
 
     @Inject(method = "checkInsideBlocks(Ljava/util/List;Lnet/minecraft/world/entity/InsideBlockEffectApplier$StepBasedCollector;)V", at = @At("TAIL"))
     protected void checkInsideBlocks(final List<?> movements, final InsideBlockEffectApplier.StepBasedCollector effects, final CallbackInfo ci) {
@@ -66,7 +87,7 @@ public abstract class EntityMixin {
 
                             try {
                                 blockState.entityInside(this.level, mutableBlockPos, (Entity) (Object) this, effects, true);
-                                this.onInsideBlock(blockState);
+                                this.onInsideBlock(blockState, () -> true);
                             } catch (final Throwable var12) {
                                 final CrashReport crashReport = CrashReport.forThrowable(var12, "Colliding entity with block");
                                 final CrashReportCategory crashReportCategory = crashReport.addCategory("Block being collided with");

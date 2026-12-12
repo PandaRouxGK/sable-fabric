@@ -53,7 +53,7 @@ public abstract class PathNavigationMixin {
     protected abstract boolean canUpdatePath();
 
     @Shadow
-    protected abstract void resetStuckTimeout();
+    protected abstract void resetTimeout();
 
     @Inject(method = "createPath(Ljava/util/Set;IZIF)Lnet/minecraft/world/level/pathfinder/Path;", at = @At("HEAD"), cancellable = true)
     private void sable$createPath(final Set<BlockPos> globalSet, final int i, final boolean bl, final int j, final float f, final CallbackInfoReturnable<Path> cir) {
@@ -100,7 +100,7 @@ public abstract class PathNavigationMixin {
                 if (path != null && path.getTarget() != null) {
                     this.targetPos = path.getTarget();
                     this.reachRange = j;
-                    this.resetStuckTimeout();
+                    this.resetTimeout();
                     ((PathExtension) (Object) path).sable$setLocalPath(this.level, true);
                 }
 

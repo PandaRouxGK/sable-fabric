@@ -9,7 +9,6 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -25,7 +24,7 @@ public class FlowingFluidMixin {
 
 
     @Inject(at = @At("HEAD"), method = "canPassThrough", cancellable = true)
-    private void sable$canSpreadTo(final BlockGetter pLevel, final Fluid pFluid, final BlockPos pFromPos, final BlockState pFromBlockState, final Direction pDirection, final BlockPos pToPos, final BlockState pToBlockState, final FluidState pToFluidState, final CallbackInfoReturnable<Boolean> cir) {
+    private void sable$canSpreadTo(final BlockGetter pLevel, final BlockPos pFromPos, final BlockState pFromBlockState, final Direction pDirection, final BlockPos pToPos, final BlockState pToBlockState, final FluidState pToFluidState, final CallbackInfoReturnable<Boolean> cir) {
         if (!(pLevel instanceof final Level level)) {
             return;
         }
