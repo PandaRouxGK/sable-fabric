@@ -48,4 +48,4 @@ def post(payload):
 method = sys.argv[1]
 args = json.loads(sys.argv[2]) if len(sys.argv) > 2 else {}
 result = post({"method": method, "params": args})
-print(json.dumps(result.get("result", result))[:20000])
+print(json.dumps(result.get("result", result))[:5000000])

@@ -38,6 +38,13 @@ public class SableDynamicSkyLightShadowPreProcessor implements ShaderPreProcesso
                         float SableShadowsEnabled;
                     };
                     """));
+            // 26.4 packs the terrain vertices: its colour and lightmap UV live in VertexData and the
+            // lightmap is sampled with normalized coordinates, unlike the block shader.
+            final boolean packed = ctx.name().getPath().endsWith("terrain");
+            final String color = packed ? "vertexData.color" : "Color";
+            final String lightmapCall = packed
+                    ? "sample_lightmap(Sampler2, vec2(vertexData.UV2.x, vertexData.UV2.y * sableSkyScale))"
+                    : "sample_lightmap(Sampler2, ivec2(UV2.x, int(float(UV2.y) * sableSkyScale)))";
             final var replacement = GlslParser.parseExpressionList("""
                     float sableSkyScale = 1.0;
                     if (SableShadowsEnabled > 0.0) {
@@ -56,8 +63,8 @@ public class SableDynamicSkyLightShadowPreProcessor implements ShaderPreProcesso
                             sableSkyScale = smoothstep(0.0, 1.0, 1.0 - sableOcclusion / 49.0);
                         }
                     }
-                    vertexColor = Color * sample_lightmap(Sampler2, ivec2(UV2.x, int(float(UV2.y) * sableSkyScale)));
-                    """);
+                    vertexColor = %s * %s;
+                    """.formatted(color, lightmapCall));
             body.set(i, replacement.get(0));
             for (int j = 1; j < replacement.size(); j++) body.add(i + j, replacement.get(j));
             return;
