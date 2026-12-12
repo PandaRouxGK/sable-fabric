@@ -39,6 +39,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
@@ -48,6 +49,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaterniond;
@@ -486,10 +488,25 @@ public class SableSpawnCommands {
 
         final SubLevelContainer plotContainer = SableCommandHelper.requireSubLevelContainer(ctx);
 
-        final Vec3 playerPos = source.getPosition();
+        // The platform spawns where a player looks: the source player, or the nearest player
+        // when the command comes from the console (which sits at the world spawn).
+        ServerPlayer sourcePlayer = source.getPlayer();
+        if (sourcePlayer == null) {
+            sourcePlayer = getNearestPlayer(source);
+        }
+
+        final Vec3 playerPos = sourcePlayer != null ? sourcePlayer.position() : source.getPosition();
+        final Vec2 rotation = sourcePlayer != null
+                ? new Vec2(sourcePlayer.getXRot(), sourcePlayer.getYRot())
+                : source.getRotation();
+
+        final Quaterniond orientation = new Quaterniond()
+                .rotateY(-Math.toRadians(rotation.y))
+                .rotateX(Math.toRadians(rotation.x));
 
         final Pose3d pose = new Pose3d();
         pose.position().set(playerPos.x, playerPos.y, playerPos.z);
+        pose.orientation().set(orientation);
 
         final SubLevel subLevel = plotContainer.allocateNewSubLevel(pose);
         subLevel.setName(name);
@@ -518,6 +535,29 @@ public class SableSpawnCommands {
 
         source.sendSuccess(() -> Component.translatable("commands.sable.spawn.success", "platform"), false);
         return 1;
+    }
+
+    /**
+     * Finds the player closest to the command source, used when the source is not a player.
+     *
+     * @param source the command source
+     * @return the closest player, or null if the level has no player
+     */
+    private static @Nullable ServerPlayer getNearestPlayer(final CommandSourceStack source) {
+        final Vec3 sourcePos = source.getPosition();
+        ServerPlayer nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+
+        for (final ServerPlayer player : source.getLevel().getPlayers(player -> true)) {
+            final double distance = player.position().distanceToSqr(sourcePos);
+
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearest = player;
+            }
+        }
+
+        return nearest;
     }
 
 }
