@@ -51,7 +51,7 @@ public final class WaterMaskGpuCheck implements ClientModInitializer {
                     vertices.addVertex(-1, -1, .2f); vertices.addVertex(-1, 1, .2f);
                     vertices.addVertex(1, 1, .2f); vertices.addVertex(1, -1, .2f);
                     final var encoder = device.createCommandEncoder();
-                    mesh.upload(encoder, vertices.buildOrThrow(), VertexArray.DrawUsage.STATIC);
+                    mesh.upload(encoder, vertices.buildOrThrow(), DefaultVertexFormat.BLOCK, VertexArray.DrawUsage.STATIC);
                     try (final var geometry = mesh.retain()) {
                         final Matrix4f left = new Matrix4f().translate(-.5f, 0, 0).scale(.5f, 1, 1);
                         final Matrix4f right = new Matrix4f().translate(.5f, 0, -.1f).scale(.5f, 1, 1);
@@ -88,7 +88,7 @@ public final class WaterMaskGpuCheck implements ClientModInitializer {
                                     final GpuFramebuffer target, final float left, final float right) {
         try (final var readback = device.createBuffer(() -> "water mask depth readback", GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ, 32)) {
             final var encoder = device.createCommandEncoder();
-            encoder.copyTextureToBuffer(target.depth().texture(), readback, 0, () -> {}, 0);
+            encoder.copyTextureToBuffer(target.depth().texture(), readback, 0L, 0);
             try (final var fence = encoder.createFence()) {
                 encoder.submit();
                 check(fence.awaitCompletion(10_000_000_000L), "Depth readback timed out");

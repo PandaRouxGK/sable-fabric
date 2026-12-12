@@ -15,7 +15,10 @@ import foundry.veil.api.client.render.vertex.VertexArray;
 import net.fabricmc.api.*;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.oit.OitStage;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.TerrainRenderPipelineVariant;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
 
@@ -60,12 +63,16 @@ public final class NativeWorldShaderGpuCheck implements ModInitializer, ClientMo
     private void run(Minecraft client) {
         var device = RenderSystem.getDevice();
         check(device.getDeviceInfo().backendName().toLowerCase(Locale.ROOT).contains("vulkan"), "Actual native Vulkan device required");
-        var compiled = RenderSystem.getCompiledPipeline(RenderPipelines.TRANSLUCENT_BLOCK);
+        var terrain = RenderPipelines.terrain(new RenderPipelines.TerrainParameters(
+                TerrainRenderPipelineVariant.TRANSLUCENT, false, false, true, false, null, false));
+        var compiled = RenderSystem.getCompiledPipeline(terrain, RenderPassLayouts.COLOR_DEPTH.subpass(0));
         var actual = NativePipelineBridge.actualDefinition(compiled).orElseThrow();
         var bindings = BindGroupLayout.flattenUniforms(actual.getBindGroupLayouts());
         check(bindings.stream().anyMatch(binding -> binding.name().equals(WaterOcclusionRenderer.PARAMETERS))
                 && bindings.stream().anyMatch(binding -> binding.name().equals(SableSkyLightShadows.PARAMETERS)), "Both real production shader extensions must augment the same vanilla pipeline");
-        check(NativePipelineBridge.actualDefinition(RenderSystem.getCompiledPipeline(RenderPipelines.OIT_TERRAIN.accumulatePipeline())).isPresent(), "Actual vanilla OIT eager cache must use production Sable processors");
+        var oitTerrain = RenderPipelines.terrain(new RenderPipelines.TerrainParameters(
+                TerrainRenderPipelineVariant.TRANSLUCENT, false, false, true, false, OitStage.ACCUMULATE, false));
+        check(NativePipelineBridge.actualDefinition(RenderSystem.getCompiledPipeline(oitTerrain, RenderPassLayouts.OIT_ACCUMULATE_SUBPASS)).isPresent(), "Actual vanilla OIT eager cache must use production Sable processors");
         WATER.update(); SableSkyLightShadows.prepareFrame();
         WATER.renderMasks(null, client.gameRenderer.mainRenderTarget());
         check(WATER.bindings() != null && SableSkyLightShadows.bindings() != null, "Disabled/no-region frames must prepare valid production resources");
@@ -95,7 +102,7 @@ public final class NativeWorldShaderGpuCheck implements ModInitializer, ClientMo
             vertices.addVertex(1, -1, .5f).setColor(-1).setUv(1, 0).setUv2(0, 240);
             vertices.addVertex(1, 1, .5f).setColor(-1).setUv(1, 1).setUv2(0, 240);
             vertices.addVertex(-1, 1, .5f).setColor(-1).setUv(0, 1).setUv2(0, 240);
-            mesh.upload(encoder, vertices.buildOrThrow(), VertexArray.DrawUsage.STATIC);
+            mesh.upload(encoder, vertices.buildOrThrow(), DefaultVertexFormat.BLOCK, VertexArray.DrawUsage.STATIC);
             transform.setMatrix("ModelViewMat", new Matrix4f()); transform.setMatrix("TextureMat", new Matrix4f()); transform.setVector("ColorModulator", 1, 1, 1, 1); transform.setVector("ModelOffset", 0, 0, 0);
             projection.setMatrix("ProjMat", new Matrix4f());
             fog.setVector("FogColor", 0, 0, 0, 0);
@@ -105,7 +112,7 @@ public final class NativeWorldShaderGpuCheck implements ModInitializer, ClientMo
             shadows.setVector("SableShadowOrigin", 0, 32, 0); shadows.setFloat("SableShadowVolumeSize", 128); shadows.setVector("SableShadowTexelSize", .5f, .5f); shadows.setFloat("SableShadowsEnabled", 1);
             transform.upload(encoder); projection.upload(encoder); fog.upload(encoder); water.upload(encoder); shadows.upload(encoder);
             for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) pixels.setPixel(x, y, 0xff000000 | (y * 17) * 0x010101);
-            encoder.writeToTexture(lightmap.color(0).texture(), pixels); atlas.clear(encoder, new Vector4f(1), 0);
+            encoder.writeToTexture(lightmap.color(0).texture(), pixels.getPixelBytes().duplicate(), 0, 0, 0, 0, 16, 16); atlas.clear(encoder, new Vector4f(1), 0);
             entry.clear(encoder, null, .8); exit.clear(encoder, null, .2); shadowDepth.clear(encoder, null, 1); encoder.submit();
             try (var geometry = mesh.retain()) {
                 draw(output, compiled, geometry, transform, projection, fog, atlas, lightmap, sampler); assertColor(output, 255, 255, 255, 255);
@@ -140,7 +147,7 @@ public final class NativeWorldShaderGpuCheck implements ModInitializer, ClientMo
     private static void assertColor(GpuFramebuffer target, int... expected) {
         var device = RenderSystem.getDevice();
         try (var readback = device.createBuffer(() -> "Sable world readback", GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ, 16)) {
-            var encoder = device.createCommandEncoder(); encoder.copyTextureToBuffer(target.color(0).texture(), readback, 0, () -> {}, 0);
+            var encoder = device.createCommandEncoder(); encoder.copyTextureToBuffer(target.color(0).texture(), readback, 0L, 0);
             try (var fence = encoder.createFence()) {
                 encoder.submit(); check(fence.awaitCompletion(10_000_000_000L), "Sable world readback timeout");
                 try (var mapped = readback.map(true, false)) {

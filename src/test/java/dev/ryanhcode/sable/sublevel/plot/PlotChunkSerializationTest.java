@@ -95,7 +95,7 @@ class PlotChunkSerializationTest {
     @Test
     void fluidTicksPreserveOverdueAndFutureDelaysAcrossSaveReload() {
         final var encoded = (ListTag) PlotChunkSerialization.writeFluidTicks(List.of(
-                new SavedTick<>(Fluids.FLOWING_WATER, new BlockPos(1, 70, 1), -3, TickPriority.NORMAL),
+                new SavedTick<>(Fluids.WATER, new BlockPos(1, 70, 1), -3, TickPriority.NORMAL),
                 new SavedTick<>(Fluids.LAVA, new BlockPos(2, 70, 1), 200, TickPriority.LOW)));
         final var restored = PlotChunkSerialization.readFluidTicks(encoded, ChunkPos.ZERO, message -> fail(message));
         restored.unpack(9000);
@@ -103,7 +103,7 @@ class PlotChunkSerializationTest {
         final var future = restored.poll();
         assertNotNull(overdue);
         assertNotNull(future);
-        assertSame(Fluids.FLOWING_WATER, overdue.type());
+        assertSame(Fluids.WATER, overdue.type());
         assertEquals(8997, overdue.triggerTick());
         assertSame(Fluids.LAVA, future.type());
         assertEquals(9200, future.triggerTick());

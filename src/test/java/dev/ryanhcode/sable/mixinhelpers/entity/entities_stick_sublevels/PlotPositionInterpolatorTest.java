@@ -31,7 +31,7 @@ class PlotPositionInterpolatorTest {
         PlotPositionInterpolator interpolation = new PlotPositionInterpolator();
         interpolation.setTarget(PositionPath.stepped(List.of(
                 new PositionStep(new Vec3(2, 0, 0), 2),
-                new PositionStep(new Vec3(2, 4, 0), 4))), 3);
+                new PositionStep(new Vec3(2, 4, 0), 4)), true), 3);
         Vec3 position = interpolation.advance(Vec3.ZERO, 3);
         assertPosition(2, 1, 0, position);
         position = interpolation.advance(position, 2);
@@ -49,7 +49,7 @@ class PlotPositionInterpolatorTest {
         assertPosition(2, 1, 0, position);
         interpolation.setTarget(PositionPath.stepped(List.of(
                 new PositionStep(new Vec3(5, 5, 5), 0),
-                new PositionStep(new Vec3(5, 7, 5), 2))), 3);
+                new PositionStep(new Vec3(5, 7, 5), 2)), true), 3);
         position = interpolation.advance(position, 0);
         assertPosition(5, 5, 5, position);
         assertPosition(5, 6, 5, interpolation.advance(position, 1));

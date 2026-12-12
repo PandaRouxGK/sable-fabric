@@ -56,19 +56,19 @@ public final class SkyShadowGpuCheck implements ClientModInitializer {
                     final var encoder = device.createCommandEncoder();
                     pixels.setPixel(0, 0, 0x00ffffff);
                     pixels.setPixel(1, 0, 0xffffffff);
-                    encoder.writeToTexture(atlas.color(0).texture(), pixels);
+                    encoder.writeToTexture(atlas.color(0).texture(), pixels.getPixelBytes().duplicate(), 0, 0, 0, 0, 2, 1);
                     final var vertices = new BufferBuilder(memory, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
                     vertices.addVertex(-1, -1, .8f).setUv(0, 0).setColor(-1);
                     vertices.addVertex(1, -1, .8f).setUv(1, 0).setColor(-1);
                     vertices.addVertex(1, 1, .8f).setUv(1, 1).setColor(-1);
                     vertices.addVertex(-1, 1, .8f).setUv(0, 1).setColor(-1);
-                    mesh.upload(encoder, vertices.buildOrThrow(), VertexArray.DrawUsage.STATIC);
+                    mesh.upload(encoder, vertices.buildOrThrow(), DefaultVertexFormat.BLOCK, VertexArray.DrawUsage.STATIC);
                     final var ground = new BufferBuilder(memory, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
                     ground.addVertex(-128, 32, -128).setUv(0, 0).setColor(-1);
                     ground.addVertex(128, 32, -128).setUv(1, 0).setColor(-1);
                     ground.addVertex(128, 32, 128).setUv(1, 1).setColor(-1);
                     ground.addVertex(-128, 32, 128).setUv(0, 1).setColor(-1);
-                    horizontal.upload(encoder, ground.buildOrThrow(), VertexArray.DrawUsage.STATIC);
+                    horizontal.upload(encoder, ground.buildOrThrow(), DefaultVertexFormat.BLOCK, VertexArray.DrawUsage.STATIC);
                     try (final var geometry = mesh.retain(); final var plane = horizontal.retain()) {
                         final var left = new Matrix4f().translate(-.5f, 0, 0).scale(.5f, 1, 1);
                         final var right = new Matrix4f().translate(.5f, 0, -.1f).scale(.5f, 1, 1);
@@ -108,7 +108,7 @@ public final class SkyShadowGpuCheck implements ClientModInitializer {
                                     final GpuFramebuffer target, final float left, final float right) {
         try (final var readback = device.createBuffer(() -> "sky shadow depth readback", GpuBuffer.USAGE_COPY_DST | GpuBuffer.USAGE_MAP_READ, 32)) {
             final var encoder = device.createCommandEncoder();
-            encoder.copyTextureToBuffer(target.depth().texture(), readback, 0, () -> {}, 0);
+            encoder.copyTextureToBuffer(target.depth().texture(), readback, 0L, 0);
             try (final var fence = encoder.createFence()) {
                 encoder.submit();
                 check(fence.awaitCompletion(10_000_000_000L), "Shadow readback timed out");

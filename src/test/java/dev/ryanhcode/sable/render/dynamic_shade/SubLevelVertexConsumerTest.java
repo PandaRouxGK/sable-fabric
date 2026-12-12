@@ -24,13 +24,14 @@ class SubLevelVertexConsumerTest {
     void nativeQuadBytesKeepGeometryUvsColorsAndLightsWhileApplyingShadeOverride() {
         final BakedQuad quad = quad(Direction.NORTH, Direction.UP);
         final QuadInstance instance = new QuadInstance();
+        // 26.4 quads carry one colour for the whole quad and per-vertex light.
+        instance.setColor(0xff203040);
         for (int i = 0; i < 4; i++) {
-            instance.setColor(i, 0xff203040 + i);
             instance.setLightCoords(i, 0x00f000d0 + i);
         }
         try (final ByteBufferBuilder memory = new ByteBufferBuilder(1024)) {
             final BufferBuilder builder = new BufferBuilder(memory, PrimitiveTopology.QUADS, DefaultVertexFormat.ENTITY);
-            new SubLevelVertexConsumer(builder).putBlockBakedQuad(4, 7, -2, quad, instance);
+            new SubLevelVertexConsumer(builder).putBakedQuad(at(4, 7, -2), quad, instance);
             try (final var mesh = builder.buildOrThrow()) {
                 final ByteBuffer bytes = mesh.vertexBuffer().order(ByteOrder.nativeOrder());
                 final int stride = DefaultVertexFormat.ENTITY.getVertexSize();
@@ -46,7 +47,7 @@ class SubLevelVertexConsumerTest {
                     final int color = start + offset(DefaultVertexFormat.COLOR_SEMANTIC_NAME);
                     assertEquals(0x20, Byte.toUnsignedInt(bytes.get(color)));
                     assertEquals(0x30, Byte.toUnsignedInt(bytes.get(color + 1)));
-                    assertEquals(0x40 + i, Byte.toUnsignedInt(bytes.get(color + 2)));
+                    assertEquals(0x40, Byte.toUnsignedInt(bytes.get(color + 2)));
                     assertEquals(0xff, Byte.toUnsignedInt(bytes.get(color + 3)));
                 }
             }
@@ -68,7 +69,7 @@ class SubLevelVertexConsumerTest {
             final BufferBuilder builder = new BufferBuilder(memory, PrimitiveTopology.QUADS, DefaultVertexFormat.ENTITY);
             final SubLevelVertexConsumer consumer = new SubLevelVertexConsumer(builder);
             consumer.putBakedQuad(pose.last(), overridden, instance);
-            consumer.putBlockBakedQuad(0, 0, 0, regular, instance);
+            consumer.putBakedQuad(at(0, 0, 0), regular, instance);
             try (final var mesh = builder.buildOrThrow()) {
                 final ByteBuffer bytes = mesh.vertexBuffer().order(ByteOrder.nativeOrder());
                 final int stride = DefaultVertexFormat.ENTITY.getVertexSize();
@@ -99,5 +100,12 @@ class SubLevelVertexConsumerTest {
         return new BakedQuad(new Vector3f(0, 0, 0), new Vector3f(1, 0, 0), new Vector3f(1, 1, 0), new Vector3f(0, 1, 0),
                 UVPair.pack(0, 0), UVPair.pack(1, 0), UVPair.pack(1, 1), UVPair.pack(0, 1), face,
                 new BakedQuad.MaterialInfo(null, ChunkSectionLayer.SOLID, null, null, null, -1, shadeOverride, 0));
+    }
+
+    /** Pose that places a model-space quad at the given local offset. */
+    private static PoseStack.Pose at(final float x, final float y, final float z) {
+        final PoseStack pose = new PoseStack();
+        pose.translate(x, y, z);
+        return pose.last();
     }
 }

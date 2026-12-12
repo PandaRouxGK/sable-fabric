@@ -30,8 +30,8 @@ public final class SubLevelPacketHookCheck implements ModInitializer {
                     new PositionMoveRotation(new Vec3(123.5, -12, 42.25), new Vec3(1.25, -.5, 0), 30, -18),
                     Set.of(Relative.X, Relative.Y_ROT), true));
             check("position-sync", ClientboundEntityPositionSyncPacket.STREAM_CODEC, () -> new ClientboundEntityPositionSyncPacket(74,
-                    PositionPath.stepped(List.of(new PositionStep(new Vec3(10, 70, 20), 2), new PositionStep(new Vec3(11, 70.5, 21), 3))),
-                    91, -10, false));
+                    PositionPath.stepped(List.of(new PositionStep(new Vec3(10, 70, 20), 2), new PositionStep(new Vec3(11, 70.5, 21), 3)), true),
+                    91f, -10f, 0f, false));
             check("relative-position", ClientboundMoveEntityPacket.Pos.STREAM_CODEC, () -> new ClientboundMoveEntityPacket.Pos(75,
                     new VecDelta.Linear((short) 127, (short) -214, (short) 19), true));
             check("relative-position-rotation", ClientboundMoveEntityPacket.PosRot.STREAM_CODEC, () -> new ClientboundMoveEntityPacket.PosRot(76,

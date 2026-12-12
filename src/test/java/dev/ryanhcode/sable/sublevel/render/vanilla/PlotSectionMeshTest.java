@@ -36,9 +36,9 @@ class PlotSectionMeshTest {
         instance.setLightCoords(0x00e00090);
         instance.setOverlayCoords(0x12345678);
         final var quad = quad();
-        capture.putBlockBakedQuad(.25f, .5f, .75f, quad, instance);
+        capture.putBakedQuad(at(.25f, .5f, .75f), quad, instance);
         capture.directional(false);
-        capture.putBlockBakedQuad(1, 2, 3, quad, instance);
+        capture.putBakedQuad(at(1, 2, 3), quad, instance);
         final var vertices = capture.finish();
         assertEquals(8, vertices.size());
         for (int i = 0; i < 8; i++) {
@@ -65,7 +65,7 @@ class PlotSectionMeshTest {
         final var instance = new QuadInstance();
         instance.setColor(0x7fffffff);
         instance.setLightCoords(0x00f000a0);
-        capture.putBlockBakedQuad(0, 0, 0, quad(), instance);
+        capture.putBakedQuad(at(0, 0, 0), quad(), instance);
         final List<PlotSectionMesh.Vertex> mutable = new ArrayList<>(capture.finish());
         final var mesh = new PlotSectionMesh(SectionPos.of(1_875_000, 4, -1_875_000), Map.of(ChunkSectionLayer.SOLID, mutable), true);
         mutable.clear();
@@ -158,7 +158,7 @@ class PlotSectionMeshTest {
         final var capture = new PlotSectionMesh.Capture().directional(false);
         final var instance = new QuadInstance();
         instance.setColor(-1); instance.setLightCoords(0x00f000f0);
-        capture.putBlockBakedQuad(0, 0, 0, quad(), instance);
+        capture.putBakedQuad(at(0, 0, 0), quad(), instance);
         final var mesh = new PlotSectionMesh(SectionPos.of(0, 0, 0),
                 Map.of(ChunkSectionLayer.SOLID, capture.finish()), false);
         final AtomicInteger queuedWorldEffects = new AtomicInteger(), nativeFallbacks = new AtomicInteger();
@@ -199,5 +199,12 @@ class PlotSectionMeshTest {
         return new BakedQuad(new Vector3f(0, 0, 0), new Vector3f(1, 0, 0), new Vector3f(1, 1, 0), new Vector3f(0, 1, 0),
                 UVPair.pack(0, 0), UVPair.pack(1, 0), UVPair.pack(1, 1), UVPair.pack(0, 1), Direction.NORTH,
                 new BakedQuad.MaterialInfo(null, ChunkSectionLayer.SOLID, null, null, null, -1, null, 0));
+    }
+
+    /** Pose that places a model-space quad at the given local offset. */
+    private static PoseStack.Pose at(final float x, final float y, final float z) {
+        final PoseStack pose = new PoseStack();
+        pose.translate(x, y, z);
+        return pose.last();
     }
 }
