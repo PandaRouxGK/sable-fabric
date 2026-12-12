@@ -4,10 +4,11 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.DepthStencilState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
-import com.mojang.renderpearl.api.pipeline.ShaderSource;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.ShaderSource;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import foundry.veil.api.client.render.gpu.GpuFramebuffer;
 import foundry.veil.api.client.render.gpu.GpuShaderProgram;
@@ -34,7 +35,8 @@ public final class WaterMaskPass implements AutoCloseable {
                 .withVertexShader(shader).withFragmentShader(shader)
                 .withVertexBinding(0, DefaultVertexFormat.POSITION).withPrimitiveTopology(PrimitiveTopology.QUADS)
                 .withCull(false).withDepthStencilState(DepthStencilState.DEFAULT)
-                .withBindGroupLayout(BindGroupLayout.builder().withUniform(TRANSFORMS, UniformType.UNIFORM_BUFFER).build()).build();
+                .withBindGroupLayout(BindGroupLayout.builder().withUniform(TRANSFORMS, UniformType.UNIFORM_BUFFER).build())
+                .withColorTargetState(new ColorTargetState(java.util.Optional.empty(), ColorTargetState.WRITE_ALL)).build();
         this.program = new GpuShaderProgram(device, pipeline, sources, Runnable::run);
         this.program.createUniformBlock(TRANSFORMS, GpuUniformBuffer.layoutBuilder()
                 .field("ModelViewMat", GpuUniformBuffer.ValueType.MAT4)

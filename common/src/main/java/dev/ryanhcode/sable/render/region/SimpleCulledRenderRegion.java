@@ -6,7 +6,7 @@ import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import foundry.veil.api.client.render.vertex.VertexArray;
@@ -100,7 +100,7 @@ public abstract class SimpleCulledRenderRegion {
         try (final ByteBufferBuilder memory = new ByteBufferBuilder(16384)) {
             final BufferBuilder vertices = new BufferBuilder(memory, PrimitiveTopology.QUADS, this.getVertexFormat());
             builder.render(new Matrix4f(), vertices);
-            replacement.upload(encoder, vertices.buildOrThrow(), VertexArray.DrawUsage.STATIC);
+            replacement.upload(encoder, vertices.buildOrThrow(), this.getVertexFormat(), VertexArray.DrawUsage.STATIC);
         } catch (final RuntimeException | Error failure) {
             replacement.close();
             throw failure;

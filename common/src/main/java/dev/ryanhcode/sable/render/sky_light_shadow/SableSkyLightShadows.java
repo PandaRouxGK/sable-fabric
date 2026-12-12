@@ -112,7 +112,7 @@ public final class SableSkyLightShadows {
                         final var vertices = new BufferBuilder(memory, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
                         for (final var vertex : layer.getValue()) vertices.addVertex(vertex.x(), vertex.y(), vertex.z())
                                 .setUv(vertex.u(), vertex.v()).setColor(vertex.color());
-                        mesh.upload(encoder, vertices.buildOrThrow(), VertexArray.DrawUsage.STATIC);
+                        mesh.upload(encoder, vertices.buildOrThrow(), DefaultVertexFormat.POSITION_TEX_COLOR, VertexArray.DrawUsage.STATIC);
                     }
                     final var draw = mesh.retain();
                     meshes.add(draw);
@@ -120,7 +120,7 @@ public final class SableSkyLightShadows {
                 }
             }
             final var atlas = client.getTextureManager().getTexture(TextureAtlas.LOCATION_BLOCKS);
-            try (final var program = pass.render(encoder, target, projection, inputs, atlas.getTextureView(), atlas.getSampler())) {
+            try (final var program = pass.render(encoder, target, projection, inputs, atlas.textureView(), atlas.sampler())) {
                 parameters.setVector("SableShadowOrigin", (float) offset.x, (float) offset.y, (float) offset.z);
                 parameters.setFloat("SableShadowVolumeSize", SHADOW_VOLUME_SIZE);
                 parameters.setVector("SableShadowTexelSize", 1.0f / MAP_SIZE, 1.0f / MAP_SIZE);

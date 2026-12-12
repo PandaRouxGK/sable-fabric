@@ -1,6 +1,6 @@
 package dev.ryanhcode.sable.render;
 
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import dev.ryanhcode.sable.render.sky_light_shadow.SableDynamicSkyLightShadowPreProcessor;
 import dev.ryanhcode.sable.render.sky_light_shadow.SableSkyLightShadows;

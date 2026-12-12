@@ -1,6 +1,6 @@
 package dev.ryanhcode.sable.mixin.sublevel_render.fancy;
 
-import com.mojang.renderpearl.api.pipeline.ShaderSource;
+import com.mojang.blaze3d.pipeline.ShaderSource;
 import dev.ryanhcode.sable.mixinterface.sublevel_render.fancy.ProgramExtension;
 import org.lwjgl.util.shaderc.ShadercIncludeResult;
 import org.spongepowered.asm.mixin.Mixin;

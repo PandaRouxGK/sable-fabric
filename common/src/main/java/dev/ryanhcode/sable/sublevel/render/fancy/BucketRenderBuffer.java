@@ -2,7 +2,7 @@ package dev.ryanhcode.sable.sublevel.render.fancy;
 
 import com.mojang.renderpearl.api.GpuFormat;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
-import com.mojang.renderpearl.api.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import foundry.veil.api.client.render.vertex.VertexArray;
 import org.lwjgl.system.MemoryUtil;
 import org.lwjgl.system.NativeResource;

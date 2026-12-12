@@ -1,6 +1,7 @@
 package dev.ryanhcode.sable.sublevel.render.vanilla;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.ryanhcode.sable.render.dynamic_shade.SubLevelVertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -57,6 +58,13 @@ public record PlotSectionMesh(SectionPos section, Map<ChunkSectionLayer, List<Ve
         this(section, layers, dynamicShading, List.of());
     }
 
+    /** Pose that places a model-space quad at its section-relative position. */
+    private static PoseStack.Pose viewPose(final float x, final float y, final float z) {
+        final PoseStack poseStack = new PoseStack();
+        poseStack.translate(x, y, z);
+        return poseStack.last();
+    }
+
     public record Vertex(float x, float y, float z, int color, float u, float v, int light, int overlay,
                          float nx, float ny, float nz, boolean directional) {}
 
@@ -76,14 +84,21 @@ public record PlotSectionMesh(SectionPos section, Map<ChunkSectionLayer, List<Ve
                 if (state.isAir()) continue;
                 final FluidState fluid = state.getFluidState();
                 if (!fluid.isEmpty()) fluids.tesselate(region, pos,
-                        layer -> captures.computeIfAbsent(layer, ignored -> new Capture()).directional(false), state, fluid);
+                        (layer, x, y, z, quad, tintColor, brightness, lightCoords) -> {
+                            final Capture capture = captures.computeIfAbsent(layer, ignored -> new Capture()).directional(false);
+                            final QuadInstance instance = new QuadInstance();
+                            instance.setColor(tintColor);
+                            instance.setBrightness((short) brightness);
+                            instance.setLightCoords(lightCoords);
+                            capture.putBakedQuad(viewPose(x, y, z), quad, instance);
+                        }, state, fluid);
                 if (state.getRenderShape() == RenderShape.MODEL) {
                     final boolean opaque = ModelBlockRenderer.forceOpaque(minecraft.options.cutoutLeaves().get(), state);
                     blocks.tesselateBlock((x, y, z, quad, instance) -> {
                         for (var extension : extensions) extension.quad(state, x, y, z, quad, instance);
                         final ChunkSectionLayer layer = opaque ? ChunkSectionLayer.SOLID : quad.materialInfo().layer();
                         final Capture capture = captures.computeIfAbsent(layer, ignored -> new Capture()).directional(dynamic);
-                        capture.putBlockBakedQuad(x, y, z, dynamic ? SubLevelVertexConsumer.withShadeNormal(quad) : quad, instance);
+                        capture.putBakedQuad(viewPose(x, y, z), dynamic ? SubLevelVertexConsumer.withShadeNormal(quad) : quad, instance);
                     }, SectionPos.sectionRelative(pos.getX()), SectionPos.sectionRelative(pos.getY()), SectionPos.sectionRelative(pos.getZ()),
                             view, pos, state, models.getBlockStateModelSet().get(state), state.getSeed(pos));
                 }

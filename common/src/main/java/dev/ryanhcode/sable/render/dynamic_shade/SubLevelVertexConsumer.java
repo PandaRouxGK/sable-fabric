@@ -71,11 +71,6 @@ public class SubLevelVertexConsumer implements VertexConsumer {
     }
 
     @Override
-    public void putBlockBakedQuad(final float x, final float y, final float z, final BakedQuad quad, final QuadInstance instance) {
-        this.delegate.putBlockBakedQuad(x, y, z, withShadeNormal(quad), instance);
-    }
-
-    @Override
     public void putBakedQuad(final PoseStack.Pose pose, final BakedQuad quad, final QuadInstance instance) {
         this.delegate.putBakedQuad(pose, withShadeNormal(quad), instance);
     }
