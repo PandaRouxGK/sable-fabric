@@ -2,7 +2,6 @@ package dev.ryanhcode.sable;
 
 import dev.ryanhcode.sable.debug.SableClientGizmoHandler;
 import dev.ryanhcode.sable.network.client.SableClientNetworkEventLoop;
-import dev.ryanhcode.sable.render.dynamic_shade.SableDynamicDirectionalShadingPreProcessor;
 import dev.ryanhcode.sable.render.sky_light_shadow.SableDynamicSkyLightShadowPreProcessor;
 import dev.ryanhcode.sable.render.sky_light_shadow.SableSkyLightShadows;
 import dev.ryanhcode.sable.render.water_occlusion.SableWaterOcclusionPreProcessor;
@@ -25,7 +24,8 @@ public class SableClient {
                 registry.registerInspector(new SubLevelContainerInspector()));
 
         VeilEventPlatform.INSTANCE.onVeilAddShaderProcessors((provider, registry) -> {
-            registry.addPreprocessor(new SableDynamicDirectionalShadingPreProcessor(), false);
+            // Directional shading has no shader pre-processor: 26.4 packs the vanilla terrain and block
+            // vertices (no Normal, Color or UV2 inputs), and sub-levels shade on the CPU instead.
             registry.addPreprocessor(new FancySubLevelShaderProcessor(), false);
         });
 
