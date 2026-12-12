@@ -1,7 +1,7 @@
 package dev.ryanhcode.sable.command;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -29,6 +29,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.suggestions.ServerOnlyCustomSuggestion;
 import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.blocks.BlockStateArgument;
 import net.minecraft.core.BlockPos;
@@ -57,8 +58,7 @@ import java.util.Locale;
 
 public class SableSpawnCommands {
 
-    private static final SuggestionProvider<CommandSourceStack> SUGGEST_TEMPLATES = (commandContext, suggestionsBuilder) -> {
-        final MinecraftServer server = commandContext.getSource().getServer();
+    private static final ServerOnlyCustomSuggestion SUGGEST_TEMPLATES = (server, commandContext, suggestionsBuilder) -> {
         return SchematicLoader.getSchematics(server).thenCompose(schematics -> {
             final String remaining = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
             SuggestionContext.filterResources(schematics, remaining, resourceLocation -> resourceLocation, resourceLocation -> {
@@ -87,20 +87,20 @@ public class SableSpawnCommands {
 
         sableBuilder.then(Commands.literal("spawn")
                 .then(Commands.literal("jenga")
-                        .then(namedSpawnFinale(Commands.argument("height", IntegerArgumentType.integer(1, 256)), SableSpawnCommands::spawnJenga)))
+                        .then(namedSpawnFinale(Commands.argument("height", IntegerArgument.integer(1, 256)), SableSpawnCommands::spawnJenga)))
 
                 .then(Commands.literal("clone")
                         .then(namedSpawnFinale(Commands.argument("sub_level", SubLevelArgumentType.singleSubLevel()), SableSpawnCommands::cloneSubLevel)))
 
                 .then(Commands.literal("sphere")
-                        .then(Commands.argument("radius", IntegerArgumentType.integer(2, 200))
+                        .then(Commands.argument("radius", IntegerArgument.integer(2, 200))
                                 .executes((ctx) -> SableSpawnCommands.spawnSphere(ctx, DEFAULT_SPAWN_BLOCKSTATE, null))
                                 .then(namedSpawnFinale(Commands.argument("block", BlockStateArgument.block()),
                                         (ctx, name) -> SableSpawnCommands.spawnSphere(ctx, BlockStateArgument.getBlock(ctx, "block").getState(), name)))))
 
                 .then(Commands.literal("schematic")
-                        .then(Commands.argument("name", StringArgumentType.string())
-                                .suggests(SUGGEST_TEMPLATES)
+                        .then(Commands.argument("name", StringArgument.string())
+                                .suggests(SUGGEST_TEMPLATES.toBrigadier())
                                 .executes(SableSpawnCommands::executeSpawnSchematicCommand)))
 
                 .then(Commands.literal("joint_test")
@@ -112,7 +112,7 @@ public class SableSpawnCommands {
                         .executes(SableSpawnCommands::executeSpawnRopeTestCommand))
 
                 .then(Commands.literal("grid")
-                        .then(Commands.argument("sideLength", IntegerArgumentType.integer(1, 32))
+                        .then(Commands.argument("sideLength", IntegerArgument.integer(1, 32))
                                 .executes((ctx) -> SableSpawnCommands.spawnGrid(ctx, DEFAULT_SPAWN_BLOCKSTATE, null))
                                 .then(namedSpawnFinale(Commands.argument("block", BlockStateArgument.block()),
                                         (ctx, name) -> SableSpawnCommands.spawnGrid(ctx, BlockStateArgument.getBlock(ctx, "block").getState(), name)))))
@@ -123,7 +123,7 @@ public class SableSpawnCommands {
                                 (ctx, name) -> spawnBlock(ctx, BlockStateArgument.getBlock(ctx, "block").getState(), name))))
 
                 .then(Commands.literal("platform")
-                        .then(Commands.argument("size", IntegerArgumentType.integer(1, 32))
+                        .then(Commands.argument("size", IntegerArgument.integer(1, 32))
                                 .executes((ctx) -> SableSpawnCommands.spawnPlatform(ctx, DEFAULT_SPAWN_BLOCKSTATE, null))
                                 .then(namedSpawnFinale(Commands.argument("block", BlockStateArgument.block()),
                                         (ctx, name) -> SableSpawnCommands.spawnPlatform(ctx, BlockStateArgument.getBlock(ctx, "block").getState(), name)))))
@@ -138,8 +138,8 @@ public class SableSpawnCommands {
 
     private static <T extends ArgumentBuilder<CommandSourceStack, T>> T namedSpawnFinale(final T builder, final NamedSpawnInvoker<CommandSourceStack> invoker) {
         builder.executes((ctx) -> invoker.run(ctx, null));
-        builder.then(Commands.argument("name", StringArgumentType.string())
-                        .executes((ctx) -> invoker.run(ctx, StringArgumentType.getString(ctx, "name"))));
+        builder.then(Commands.argument("name", StringArgument.string())
+                        .executes((ctx) -> invoker.run(ctx, StringArgument.getString(ctx, "name"))));
         return builder;
     }
 
@@ -147,7 +147,7 @@ public class SableSpawnCommands {
         final CommandSourceStack source = ctx.getSource();
         final SubLevelContainer container = SableCommandHelper.requireSubLevelContainer(ctx);
         final Vec3 pos = Vec3.atCenterOf(BlockPos.containing(source.getPosition()));
-        final int height = IntegerArgumentType.getInteger(ctx, "height");
+        final int height = IntegerArgument.getInteger(ctx, "height");
 
         for (int yOffset = 0; yOffset < height; yOffset++) {
             final Direction.Axis axis = yOffset % 2 == 0 ? Direction.Axis.X : Direction.Axis.Z;
@@ -239,7 +239,7 @@ public class SableSpawnCommands {
 
         final ChunkPos center = plot.getCenterChunk();
 
-        final int radius = IntegerArgumentType.getInteger(ctx, "radius");
+        final int radius = IntegerArgument.getInteger(ctx, "radius");
         final int radiusChunks = (radius + 8) / 16;
         for (int x = -radiusChunks; x <= radiusChunks; x++) {
             for (int z = -radiusChunks; z <= radiusChunks; z++) {
@@ -268,7 +268,7 @@ public class SableSpawnCommands {
         final CommandSourceStack source = ctx.getSource();
         final ServerLevel level = source.getLevel();
 
-        final StructureTemplate template = SchematicLoader.loadSchematic(level, Identifier.fromNamespaceAndPath("sable", StringArgumentType.getString(ctx, "name")));
+        final StructureTemplate template = SchematicLoader.loadSchematic(level, Identifier.fromNamespaceAndPath("sable", StringArgument.getString(ctx, "name")));
 
         if (template == null) {
             source.sendFailure(Component.translatable("commands.sable.place_schematic.failure"));
@@ -426,7 +426,7 @@ public class SableSpawnCommands {
 
         final Vec3 playerPos = source.getPosition();
 
-        final int sideLength = IntegerArgumentType.getInteger(ctx, "sideLength");
+        final int sideLength = IntegerArgument.getInteger(ctx, "sideLength");
 
         final Vec3[] positions = new Vec3[sideLength * sideLength * sideLength];
 
@@ -497,7 +497,7 @@ public class SableSpawnCommands {
 
         final ChunkPos center = plot.getCenterChunk();
 
-        final int size = IntegerArgumentType.getInteger(ctx, "size");
+        final int size = IntegerArgument.getInteger(ctx, "size");
         final int radiusChunks = (size + 8) / 16;
         for (int x = -radiusChunks; x <= radiusChunks; x++) {
             for (int z = -radiusChunks; z <= radiusChunks; z++) {

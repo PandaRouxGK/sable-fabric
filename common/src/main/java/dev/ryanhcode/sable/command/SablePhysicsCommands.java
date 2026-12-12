@@ -1,7 +1,7 @@
 package dev.ryanhcode.sable.command;
 
 import com.mojang.brigadier.Command;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
+import net.minecraft.commands.arguments.DoubleArgument;
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -166,7 +166,7 @@ public class SablePhysicsCommands {
             return b;
         };
         final ArgumentBuilder<CommandSourceStack, ?> b = axis ?
-                Commands.argument("axis", Vec3ArgumentAbsolute.vec3()).then(f.apply(Commands.argument("angle", DoubleArgumentType.doubleArg()).executes(c))) :
+                Commands.argument("axis", Vec3ArgumentAbsolute.vec3()).then(f.apply(Commands.argument("angle", DoubleArgument.doubleArg()).executes(c))) :
                 f.apply(Commands.argument("rotation", RotationArgument.rotation()).executes(c));
 
         return Commands.literal(axis ? "axis" : "entity").then(b);

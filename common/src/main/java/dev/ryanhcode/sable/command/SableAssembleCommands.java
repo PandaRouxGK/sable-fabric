@@ -1,6 +1,6 @@
 package dev.ryanhcode.sable.command;
 
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -54,16 +54,16 @@ public class SableAssembleCommands {
                                         .then(Commands.argument("from", BlockPosArgument.blockPos())
                                                 .executes((ctx) ->
                                                         SableAssembleCommands.executeShatterConnected(ctx, BlockPosArgument.getLoadedBlockPos(ctx, "from"), DEFAULT_CONNECTED_ASSEMBLY_CAPACITY))
-                                                .then(Commands.argument("capacity", IntegerArgumentType.integer(1, DEFAULT_CONNECTED_ASSEMBLY_CAPACITY * 100))
+                                                .then(Commands.argument("capacity", IntegerArgument.integer(1, DEFAULT_CONNECTED_ASSEMBLY_CAPACITY * 100))
                                                         .executes((ctx) ->
-                                                                SableAssembleCommands.executeShatterConnected(ctx, BlockPosArgument.getLoadedBlockPos(ctx, "from"), IntegerArgumentType.getInteger(ctx, "capacity"))))))
+                                                                SableAssembleCommands.executeShatterConnected(ctx, BlockPosArgument.getLoadedBlockPos(ctx, "from"), IntegerArgument.getInteger(ctx, "capacity"))))))
                                 .then(Commands.literal("sphere")
-                                        .then(Commands.argument("radius", IntegerArgumentType.integer(0, 128))
+                                        .then(Commands.argument("radius", IntegerArgument.integer(0, 128))
                                                 .executes((ctx) -> SableAssembleCommands.executeShatterSphereCommand(ctx, BlockPos.containing(ctx.getSource().getPosition())))
                                                 .then(Commands.argument("origin", BlockPosArgument.blockPos())
                                                         .executes((ctx) -> SableAssembleCommands.executeShatterSphereCommand(ctx, BlockPosArgument.getLoadedBlockPos(ctx, "origin"))))))
                                 .then(Commands.literal("cube")
-                                        .then(Commands.argument("range", IntegerArgumentType.integer(0, 128))
+                                        .then(Commands.argument("range", IntegerArgument.integer(0, 128))
                                                 .executes((ctx) -> SableAssembleCommands.executeShatterCubeCommand(ctx, BlockPos.containing(ctx.getSource().getPosition())))
                                                 .then(Commands.argument("origin", BlockPosArgument.blockPos())
                                                         .executes((ctx) -> SableAssembleCommands.executeShatterCubeCommand(ctx, BlockPosArgument.getLoadedBlockPos(ctx, "origin"))))))
@@ -83,18 +83,18 @@ public class SableAssembleCommands {
                                 .then(Commands.argument("from", BlockPosArgument.blockPos())
                                         .executes((ctx) ->
                                                 SableAssembleCommands.executeAssembleConnectedCommand(ctx, BlockPosArgument.getLoadedBlockPos(ctx, "from"), DEFAULT_CONNECTED_ASSEMBLY_CAPACITY))
-                                        .then(Commands.argument("capacity", IntegerArgumentType.integer(1, DEFAULT_CONNECTED_ASSEMBLY_CAPACITY * 100))
+                                        .then(Commands.argument("capacity", IntegerArgument.integer(1, DEFAULT_CONNECTED_ASSEMBLY_CAPACITY * 100))
                                                 .executes((ctx) ->
-                                                        SableAssembleCommands.executeAssembleConnectedCommand(ctx, BlockPosArgument.getLoadedBlockPos(ctx, "from"), IntegerArgumentType.getInteger(ctx, "capacity"))))))
+                                                        SableAssembleCommands.executeAssembleConnectedCommand(ctx, BlockPosArgument.getLoadedBlockPos(ctx, "from"), IntegerArgument.getInteger(ctx, "capacity"))))))
 
                         .then(Commands.literal("sphere")
-                                .then(Commands.argument("radius", IntegerArgumentType.integer(0, 256))
+                                .then(Commands.argument("radius", IntegerArgument.integer(0, 256))
                                         .executes(ctx -> SableAssembleCommands.executeAssembleSphereCommand(ctx, BlockPos.containing(ctx.getSource().getPosition())))
                                         .then(Commands.argument("origin", BlockPosArgument.blockPos())
                                                 .executes(ctx -> SableAssembleCommands.executeAssembleSphereCommand(ctx, BlockPosArgument.getLoadedBlockPos(ctx, "origin"))))))
 
                         .then(Commands.literal("cube")
-                                .then(Commands.argument("range", IntegerArgumentType.integer(0, 256))
+                                .then(Commands.argument("range", IntegerArgument.integer(0, 256))
                                         .executes(ctx -> SableAssembleCommands.executeAssembleCubeCommand(ctx, BlockPos.containing(ctx.getSource().getPosition())))
                                         .then(Commands.argument("origin", BlockPosArgument.blockPos())
                                                 .executes(ctx -> SableAssembleCommands.executeAssembleCubeCommand(ctx, BlockPosArgument.getLoadedBlockPos(ctx, "origin")))))));
@@ -190,7 +190,7 @@ public class SableAssembleCommands {
 
     private static int executeShatterSphereCommand(final CommandContext<CommandSourceStack> ctx, final BlockPos origin) {
         final ServerLevel level = ctx.getSource().getLevel();
-        final int radius = IntegerArgumentType.getInteger(ctx, "radius");
+        final int radius = IntegerArgument.getInteger(ctx, "radius");
         final BoundingBox boundingBox = BoundingBox.fromCorners(
                 origin.offset(-radius, -radius, -radius),
                 origin.offset(radius, radius, radius)
@@ -217,7 +217,7 @@ public class SableAssembleCommands {
 
     private static int executeShatterCubeCommand(final CommandContext<CommandSourceStack> ctx, final BlockPos origin) {
         final ServerLevel level = ctx.getSource().getLevel();
-        final int radius = IntegerArgumentType.getInteger(ctx, "range");
+        final int radius = IntegerArgument.getInteger(ctx, "range");
         final BoundingBox3i boundingBox = new BoundingBox3i(
                 origin.offset(-radius, -radius, -radius),
                 origin.offset(radius, radius, radius)
@@ -300,7 +300,7 @@ public class SableAssembleCommands {
 
     private static int executeAssembleCubeCommand(final CommandContext<CommandSourceStack> ctx, final BlockPos origin) {
         final ServerLevel level = ctx.getSource().getLevel();
-        final int range = IntegerArgumentType.getInteger(ctx, "range");
+        final int range = IntegerArgument.getInteger(ctx, "range");
         final BoundingBox boundingBox = BoundingBox.fromCorners(origin.offset(-range, -range, -range), origin.offset(range, range, range));
 
         final List<BlockPos> blocks = BlockPos.betweenClosedStream(boundingBox).map(BlockPos::immutable).toList();
@@ -341,7 +341,7 @@ public class SableAssembleCommands {
     }
 
     private static int executeAssembleSphereCommand(final CommandContext<CommandSourceStack> ctx, final BlockPos origin) {
-        final int radius = IntegerArgumentType.getInteger(ctx, "radius");
+        final int radius = IntegerArgument.getInteger(ctx, "radius");
 
         final ServerLevel level = ctx.getSource().getLevel();
 

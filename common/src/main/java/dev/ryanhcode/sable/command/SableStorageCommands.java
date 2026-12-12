@@ -1,6 +1,6 @@
 package dev.ryanhcode.sable.command;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
 import dev.ryanhcode.sable.companion.math.Pose3d;
@@ -119,14 +119,14 @@ public class SableStorageCommands {
                             return 1;
                         }))
                 .then(Commands.literal("find")
-                        .then(Commands.argument("name", StringArgumentType.string())
+                        .then(Commands.argument("name", StringArgument.string())
                         .executes(ctx -> {
                             final ServerLevel level = ctx.getSource().getLevel();
                             final ServerSubLevelContainer container = ServerSubLevelContainer.getContainer(level);
                             final SubLevelHoldingChunkMap holdingChunkMap = container.getHoldingChunkMap();
                             final SubLevelStorage storage = holdingChunkMap.getStorage();
                             final CommandSourceStack source = ctx.getSource();
-                            final String nameArgument = StringArgumentType.getString(ctx, "name");
+                            final String nameArgument = StringArgument.getString(ctx, "name");
 
                             final File[] regionFiles = storage.getFolder().toFile().listFiles((dir, name) -> name.endsWith(SubLevelRegionFile.FILE_EXTENSION));
 

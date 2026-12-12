@@ -1,7 +1,7 @@
 package dev.ryanhcode.sable.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.BoolArgumentType;
+import net.minecraft.commands.arguments.BooleanArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -63,7 +63,7 @@ public class SableCommand {
 
                 .then(Commands.literal("paused")
                         .executes(SableCommand::executeTogglePhysicsPausedCommand)
-                        .then(Commands.argument("paused", BoolArgumentType.bool())
+                        .then(Commands.argument("paused", BooleanArgument.bool())
                                 .executes(SableCommand::executeSetPhysicsPausedCommand)))
 
                 .then(Commands.literal("forceload")
@@ -111,7 +111,7 @@ public class SableCommand {
     }
 
     private static int executeSetPhysicsPausedCommand(final CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
-        final boolean pause = BoolArgumentType.getBool(ctx, "paused");
+        final boolean pause = BooleanArgument.getBool(ctx, "paused");
 
         SableCommandHelper.requireSubLevelPhysicsSystem(ctx).setPaused(pause);
 

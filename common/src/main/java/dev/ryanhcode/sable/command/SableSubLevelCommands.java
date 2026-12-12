@@ -1,6 +1,6 @@
 package dev.ryanhcode.sable.command;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -46,7 +46,7 @@ public class SableSubLevelCommands {
                 .then(Commands.literal("name")
                         .then(Commands.literal("set")
                                 .then(Commands.argument("sub_level", SubLevelArgumentType.subLevels())
-                                        .then(Commands.argument("name", StringArgumentType.string())
+                                        .then(Commands.argument("name", StringArgument.string())
                                                 .executes(SableSubLevelCommands::executeSetSubLevelNameCommand))))
                         .then(Commands.literal("clear")
                                 .then(Commands.argument("sub_level", SubLevelArgumentType.subLevels())
@@ -83,7 +83,7 @@ public class SableSubLevelCommands {
 
     private static int executeSetSubLevelNameCommand(final CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         final Collection<ServerSubLevel> subLevels = SubLevelArgumentType.getSubLevels(ctx, "sub_level");
-        final String name = StringArgumentType.getString(ctx, "name");
+        final String name = StringArgument.getString(ctx, "name");
 
         if (subLevels.isEmpty()) {
             throw SableCommandHelper.ERROR_NO_SUB_LEVELS_FOUND.create();
