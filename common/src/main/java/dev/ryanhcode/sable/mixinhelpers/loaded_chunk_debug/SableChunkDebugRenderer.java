@@ -20,7 +20,7 @@ public class SableChunkDebugRenderer {
         final int maxY = level.getMaxY() + 1;
         for (final var chunk : ((DebugChunkProviderAttachments) level.getChunkSource()).sable$loadedChunks()) {
             final var pos = chunk.getPos();
-            final float age = Mth.clamp(time - ((DebugLevelChunkExtension) chunk).sable$getLastUpdate(), 0, 1000) / 1000.0f;
+            final float age = Math.clamp(time - ((DebugLevelChunkExtension) chunk).sable$getLastUpdate(), 0L, 1000L) / 1000.0f;
             final int color = 0xff000000 | (int) ((1 - age) * 255) << 16 | (int) (age * 255) << 8;
             final double inset = .1 * (1 - age);
             square(pos.getMinBlockX(), minY + (cameraY > minY ? inset : -inset), pos.getMinBlockZ(), color);

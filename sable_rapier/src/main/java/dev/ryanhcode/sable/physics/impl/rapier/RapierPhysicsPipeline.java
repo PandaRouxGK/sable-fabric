@@ -49,7 +49,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -713,11 +713,11 @@ public class RapierPhysicsPipeline implements PhysicsPipeline {
 
                 final Vec3 position = JOMLConversion.toMojang(globalPointA);
                 final float volumeScale = 0.4f;
-                final SoundType soundType = state.getSoundType();
+                final BlockSoundSet sounds = state.getSounds(this.level);
 
-                this.level.playSound(null, position.x, position.y, position.z, soundType.getStepSound(), SoundSource.BLOCKS, 0.2f * volumeScale, (float) (0.6 - 0.2 + Math.random() * 0.4));
-                this.level.playSound(null, position.x, position.y, position.z, soundType.getHitSound(), SoundSource.BLOCKS, 0.2f * volumeScale, (float) (Math.random() * 0.4));
-                this.level.playSound(null, position.x, position.y, position.z, soundType.getPlaceSound(), SoundSource.BLOCKS, 0.2f * volumeScale, (float) (0.5 - 0.2 + Math.random() * 0.4));
+                sounds.stepSound().ifPresent(sound -> this.level.playSound(null, position.x, position.y, position.z, sound, SoundSource.BLOCKS, 0.2f * volumeScale, (float) (0.6 - 0.2 + Math.random() * 0.4)));
+                sounds.hitSound().ifPresent(sound -> this.level.playSound(null, position.x, position.y, position.z, sound, SoundSource.BLOCKS, 0.2f * volumeScale, (float) (Math.random() * 0.4)));
+                sounds.placeSound().ifPresent(sound -> this.level.playSound(null, position.x, position.y, position.z, sound, SoundSource.BLOCKS, 0.2f * volumeScale, (float) (0.5 - 0.2 + Math.random() * 0.4)));
             }
         }
     }

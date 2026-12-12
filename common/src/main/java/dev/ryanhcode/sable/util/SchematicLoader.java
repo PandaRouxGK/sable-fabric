@@ -36,10 +36,8 @@ public class SchematicLoader {
         final Resource resource = option.get();
 
         try (final InputStream stream = resource.open()) {
-            final StructureTemplate template = new StructureTemplate();
             final CompoundTag nbt = NbtIo.readCompressed(stream, NbtAccounter.create(0x20000000L));
-            template.load(level.holderLookup(Registries.BLOCK), nbt);
-            return template;
+            return StructureTemplate.load(level.holderLookup(Registries.BLOCK), nbt);
         } catch (final IOException e) {
             return null;
         }

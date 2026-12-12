@@ -22,5 +22,5 @@ public record FloatingBlockMaterial(boolean preventSelfLift, boolean scaleWithPr
     ).apply(instance, FloatingBlockMaterial::new));
 
     public static final StreamCodec<ByteBuf, FloatingBlockMaterial> STREAM_CODEC =
-            ByteBufCodecs.fromCodec(CODEC);
+            ByteBufCodecs.fromCodecTrusted(CODEC);
 }

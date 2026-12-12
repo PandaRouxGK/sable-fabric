@@ -146,7 +146,7 @@ public abstract class ClientPacketListenerMixin {
     private static PositionPath sable$projectPath(final SubLevel subLevel, final PositionPath path) {
         if (path instanceof final PositionPath.Stepped stepped) {
             return PositionPath.stepped(stepped.steps().stream().map(step -> new PositionStep(
-                    subLevel.logicalPose().transformPosition(step.position()), step.tickOffset())).toList());
+                    subLevel.logicalPose().transformPosition(step.position()), step.tickOffset())).toList(), stepped.startImmediately());
         }
         return PositionPath.of(subLevel.logicalPose().transformPosition(path.endPosition()));
     }

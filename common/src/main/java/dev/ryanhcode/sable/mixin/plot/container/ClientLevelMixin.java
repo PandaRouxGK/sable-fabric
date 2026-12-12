@@ -33,8 +33,8 @@ public abstract class ClientLevelMixin extends Level implements SubLevelContaine
     @Unique
     private final SubLevelContainer sable$plotContainer = this.sable$createPlotContainer();
 
-    protected ClientLevelMixin(final WritableLevelData writableLevelData, final ResourceKey<Level> resourceKey, final RegistryAccess registryAccess, final Holder<DimensionType> holder, final Supplier<ProfilerFiller> supplier, final boolean bl, final boolean bl2, final long l, final int i) {
-        super(writableLevelData, resourceKey, registryAccess, holder, bl, bl2, l, i);
+    protected ClientLevelMixin(final WritableLevelData writableLevelData, final ResourceKey<Level> resourceKey, final RegistryAccess registryAccess, final Holder<DimensionType> holder, final boolean bl, final int i) {
+        super(writableLevelData, resourceKey, registryAccess, holder, bl, i);
     }
 
 

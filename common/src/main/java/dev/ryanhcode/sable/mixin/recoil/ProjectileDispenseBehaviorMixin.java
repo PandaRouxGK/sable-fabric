@@ -10,7 +10,8 @@ import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.dispenser.BlockSource;
-import net.minecraft.core.dispenser.ProjectileDispenseBehavior;
+import net.minecraft.core.dispenser.DispenseBehavior;
+import net.minecraft.core.dispenser.ShootProjectileDispenseBehavior;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector3d;
@@ -22,14 +23,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * Give projectile behavior on dispensers recoil
  */
-@Mixin(ProjectileDispenseBehavior.class)
+@Mixin(ShootProjectileDispenseBehavior.class)
 public class ProjectileDispenseBehaviorMixin {
 
 
     @Inject(method = "execute", at = @At("TAIL"))
     private void sable$applyRecoil(final BlockSource blockSource,
                                    final ItemStack itemStack,
-                                   final CallbackInfoReturnable<ItemStack> cir,
+                                   final CallbackInfoReturnable<DispenseBehavior.DispenseResult> cir,
                                    @Local final Position position,
                                    @Local final Direction direction){
         final ServerLevel level = blockSource.level();

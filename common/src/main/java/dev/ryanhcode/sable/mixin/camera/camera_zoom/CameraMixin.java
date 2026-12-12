@@ -174,6 +174,6 @@ public abstract class CameraMixin implements CameraZoomExtension {
 
     @Override
     public void sable$setZoomAmount(final float sable$zoomAmount) {
-        this.sable$zoomAmount = Mth.clamp(sable$zoomAmount, 0.0f, 4.0f);
+        this.sable$zoomAmount = Math.clamp(sable$zoomAmount, 0.0f, 4.0f);
     }
 }

@@ -84,8 +84,8 @@ public class MovingSoundInstanceDelegate implements SoundInstance, TickableSound
     }
 
     @Override
-    public WeighedSoundEvents getOrResolve(final SoundManager pManager) {
-        return this.instance.getOrResolve(pManager);
+    public boolean resolveAndSelectSound(final SoundManager soundManager) {
+        return this.instance.resolveAndSelectSound(soundManager);
     }
 
     @Override

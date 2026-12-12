@@ -2,7 +2,7 @@ package dev.ryanhcode.sable.sublevel.plot;
 
 import dev.ryanhcode.sable.companion.math.BoundingBox3i;
 import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
-import net.minecraft.util.Util;
+import net.minecraft.util.DevUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.*;
@@ -37,7 +37,7 @@ public class PlotChunkHolder extends ChunkHolder {
         super(pos, ChunkLevel.byStatus(FullChunkStatus.ENTITY_TICKING), levelHeightAccessor, levelLightEngine, levelChangeListener, playerProvider);
 
         if (chunk == null) {
-            throw Util.pauseInIde(new IllegalStateException("Chunk not found in plot container"));
+            throw DevUtil.pauseInIde(new IllegalStateException("Chunk not found in plot container"));
         }
 
         this.chunk = chunk;

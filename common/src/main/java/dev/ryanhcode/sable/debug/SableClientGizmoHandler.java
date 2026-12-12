@@ -138,8 +138,8 @@ public class SableClientGizmoHandler {
         final Window window = minecraft.getWindow();
         final MouseHandler mouseHandler = minecraft.mouseHandler;
 
-        final double xPos = mouseHandler.xpos() / (double) window.getScreenWidth() * 2.0 - 1.0;
-        final double yPos = mouseHandler.ypos() / (double) window.getScreenHeight() * 2.0 - 1.0;
+        final double xPos = mouseHandler.getScaledXPos(window) / (double) window.getGuiScaledWidth() * 2.0 - 1.0;
+        final double yPos = mouseHandler.getScaledYPos(window) / (double) window.getGuiScaledHeight() * 2.0 - 1.0;
 
         final Camera camera = minecraft.gameRenderer.mainCamera();
         final Vector3f direction = camera.getViewRotationProjectionMatrix(new Matrix4f()).invert()

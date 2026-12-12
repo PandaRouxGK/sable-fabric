@@ -146,7 +146,7 @@ public class PhysicsChunkTicketManager {
             // Only do velocity prediction if there's at-least some movement (1 m/s)
             if (subLevel.lastPose().position().distanceSquared(subLevel.logicalPose().position()) > 0.05 * 0.05) {
                 system.getPipeline().getLinearVelocity(subLevel, velocity.zero()).mul(timeStep);
-                b2.move(0.0, Mth.clamp(velocity.y, -MAX_PREDICTION_DISTANCE, MAX_PREDICTION_DISTANCE), 0.0);
+                b2.move(0.0, Math.clamp(velocity.y, -MAX_PREDICTION_DISTANCE, MAX_PREDICTION_DISTANCE), 0.0);
                 b.expandTo(b2);
             }
 

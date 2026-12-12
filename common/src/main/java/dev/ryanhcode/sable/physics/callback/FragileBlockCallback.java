@@ -59,7 +59,7 @@ public class FragileBlockCallback implements BlockSubLevelCollisionCallback {
             final BlockState belowState = level.getBlockState(pos.below());
 
             if (belowState.isSolid() || belowState.liquid()) {
-                level.setBlockAndUpdate(pos, IceBlock.meltsInto());
+                level.setBlockAndUpdate(pos, ((IceBlock) state.getBlock()).meltsInto());
             }
         }
 

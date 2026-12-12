@@ -201,13 +201,8 @@ public class EmbeddedPlotLevelAccessor implements CommonLevelAccessor, ServerLev
     }
 
     @Override
-    public BiomeManager getBiomeManager() {
-        return this.level.getBiomeManager();
-    }
-
-    @Override
-    public Holder<Biome> getUncachedNoiseBiome(final int i, final int j, final int k) {
-        return this.level.getUncachedNoiseBiome(i + this.center.getX(), j + this.center.getY(), k + this.center.getZ());
+    public Holder<Biome> getUncachedBiome(final int i, final int j, final int k) {
+        return this.level.getUncachedBiome(i + this.center.getX(), j + this.center.getY(), k + this.center.getZ());
     }
 
     @Override

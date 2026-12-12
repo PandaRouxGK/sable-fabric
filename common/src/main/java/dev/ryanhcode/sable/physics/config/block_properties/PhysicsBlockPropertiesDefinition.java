@@ -33,7 +33,7 @@ public record PhysicsBlockPropertiesDefinition(ExtraCodecs.TagOrElementLocation 
             ).apply(i, PhysicsBlockPropertiesDefinition::new));
 
     public static final StreamCodec<ByteBuf, PhysicsBlockPropertiesDefinition> STREAM_CODEC =
-            ByteBufCodecs.fromCodec(CODEC);
+            ByteBufCodecs.fromCodecTrusted(CODEC);
 
     @Override
     public int hashCode() {

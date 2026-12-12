@@ -60,7 +60,7 @@ public class SubLevelSnapshotInterpolator {
                 if (beforeBeforeIndex >= 0 && !this.stopped) {
                     final Snapshot beforeBefore = this.buffer.get(beforeBeforeIndex);
 
-                    final double deadReckoningTicks = Mth.clamp(gameTick - before.gameTick, 0, 1);
+                    final double deadReckoningTicks = Math.clamp(gameTick - before.gameTick, 0, 1);
                     final double fraction = deadReckoningTicks / (before.gameTick - beforeBefore.gameTick);
 
                     dest.set(beforeBefore.pose)

@@ -27,7 +27,7 @@ public class GizmoScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor guiGraphics, final int i, final int j, final float f) {
+    public void extractRenderState(final GuiGraphicsExtractor guiGraphics) {
 //        super.render(guiGraphics, i, j, f);
     }
 

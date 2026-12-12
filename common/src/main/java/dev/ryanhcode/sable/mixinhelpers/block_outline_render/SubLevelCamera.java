@@ -107,8 +107,8 @@ public class SubLevelCamera extends Camera {
     }
 
     @Override
-    public @NotNull FogType getFluidInCamera() {
-        return this.renderCamera.getFluidInCamera();
+    public @NotNull FogType getFogType() {
+        return this.renderCamera.getFogType();
     }
 
     @Override

@@ -96,7 +96,7 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityMo
             this.sable$inheritedVelocity.mul(0.9);
         }
 
-        if (this.wasTouchingWater) {
+        if (this.isInWater()) {
             this.sable$inheritedVelocity.mul(0.9);
         }
 
@@ -129,8 +129,7 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityMo
             relativeVelocity.set(collisionInfo.globalDirection()).mul(-magnitude);
 
             if (collisionInfo.bouncy()) {
-                final SoundEvent sound = collisionInfo.block().getSoundType().getFallSound();
-                level.playSound((Entity) this instanceof final Player player ? player : null, this.getX(), this.getY(), this.getZ(), sound, SoundSource.BLOCKS, .75f, 1);
+                collisionInfo.block().getSounds(level).fallSound().ifPresent(sound -> level.playSound((Entity) this instanceof final Player player ? player : null, this.getX(), this.getY(), this.getZ(), sound, SoundSource.BLOCKS, .75f, 1));
 
                 this.addDeltaMovement(JOMLConversion.toMojang(collisionInfo.globalDirection()).scale(relativeVelocity.length() * 0.65));
 
