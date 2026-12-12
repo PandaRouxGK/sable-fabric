@@ -2,6 +2,7 @@ package dev.ryanhcode.sable.render.sky_light_shadow;
 
 import foundry.veil.api.client.render.shader.processor.ShaderPreProcessor;
 import dev.ryanhcode.sable.render.SableNativeWorldShaders;
+import dev.ryanhcode.sable.render.SableShaderInjectionLog;
 import io.github.ocelot.glslprocessor.api.GlslInjectionPoint;
 import io.github.ocelot.glslprocessor.api.GlslParser;
 import io.github.ocelot.glslprocessor.api.GlslSyntaxException;
@@ -29,6 +30,7 @@ public class SableDynamicSkyLightShadowPreProcessor implements ShaderPreProcesso
                     || !(assignment.getSecond() instanceof final GlslOperationNode multiply) || multiply.getOperand() != GlslOperationNode.Operand.MULTIPLY
                     || !(multiply.getSecond() instanceof final GlslInvokeFunctionNode call)
                     || !(call.getHeader() instanceof final GlslVariableNode function) || !function.getName().equals("sample_lightmap")) continue;
+            SableShaderInjectionLog.logOnce("sky_light_shadow", ctx.name());
             tree.getBody().add(GlslInjectionPoint.BEFORE_MAIN, GlslParser.parseExpression("uniform sampler2D SableShadowSampler;"));
             tree.getBody().add(GlslInjectionPoint.BEFORE_MAIN, GlslParser.parseExpression("""
                     layout(std140) uniform SableSkyLightShadow {

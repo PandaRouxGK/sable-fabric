@@ -1,6 +1,7 @@
 package dev.ryanhcode.sable.sublevel.render.fancy;
 
 import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.render.SableShaderInjectionLog;
 import foundry.veil.api.client.render.shader.processor.ShaderPreProcessor;
 import io.github.ocelot.glslprocessor.api.GlslParser;
 import io.github.ocelot.glslprocessor.api.GlslSyntaxException;
@@ -30,6 +31,7 @@ public class FancySubLevelShaderProcessor implements ShaderPreProcessor {
         }
 
         if (ctx.isVertex()) {
+            SableShaderInjectionLog.logOnce("fancy_sublevel", name);
             veilContext.addDefinitionDependency(BUFFER_SIZE);
 
             // Remove all inputs

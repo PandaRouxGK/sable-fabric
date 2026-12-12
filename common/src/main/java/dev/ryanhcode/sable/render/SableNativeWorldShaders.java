@@ -15,6 +15,9 @@ import java.util.function.Supplier;
 /** Typed augmentation of vanilla's actual immutable terrain/block pipelines. */
 public final class SableNativeWorldShaders {
     private static final Set<Identifier> SOURCES = Set.of(Identifier.parse("minecraft:core/terrain"), Identifier.parse("minecraft:core/block"));
+    // 26.4 renamed the chunk pipelines: there is no translucent_terrain, terrain_multidraw or
+    // oit_*_terrain id any more, so this set matches nothing and water occlusion stays off.
+    // The 26.4 water surface pipeline is minecraft:pipeline/water_mask.
     private static final Set<Identifier> WATER_PIPELINES;
     static {
         Set<Identifier> pipelines = new HashSet<>();

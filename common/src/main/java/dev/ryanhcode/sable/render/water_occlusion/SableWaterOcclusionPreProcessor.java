@@ -2,6 +2,7 @@ package dev.ryanhcode.sable.render.water_occlusion;
 
 import foundry.veil.api.client.render.shader.processor.ShaderPreProcessor;
 import dev.ryanhcode.sable.render.SableNativeWorldShaders;
+import dev.ryanhcode.sable.render.SableShaderInjectionLog;
 import io.github.ocelot.glslprocessor.api.GlslInjectionPoint;
 import io.github.ocelot.glslprocessor.api.GlslParser;
 import io.github.ocelot.glslprocessor.api.GlslSyntaxException;
@@ -31,6 +32,7 @@ public class SableWaterOcclusionPreProcessor implements ShaderPreProcessor {
         final GlslNodeList mainFunctionBody = tree.mainFunction().orElseThrow().getBody();
         assert mainFunctionBody != null;
 
+        SableShaderInjectionLog.logOnce("water_occlusion", minecraftContext.pipeline().getLocation());
         tree.getBody().add(GlslInjectionPoint.BEFORE_MAIN, GlslParser.parseExpression("""
                 layout(std140) uniform SableWaterOcclusion {
                     vec2 SableScreenSize;
