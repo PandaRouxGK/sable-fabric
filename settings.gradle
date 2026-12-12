@@ -5,6 +5,5 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'sable-fabric-26.3'
+rootProject.name = 'sable-fabric-26.4'
 includeBuild('companion')
-includeBuild('../veil')

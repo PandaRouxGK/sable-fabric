@@ -1,15 +1,15 @@
 plugins {
-    id 'net.fabricmc.fabric-loom' version '1.18.4'
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
     id 'maven-publish'
 }
 
 group = 'dev.ryanhcode.sable'
 version = project.mod_version
-base.archivesName = 'sable-fabric-26.3'
+base.archivesName = 'sable-fabric-26.4'
 
 repositories {
     mavenCentral()
-    maven { url = '../veil/local-maven' }
+    mavenLocal()
     maven { url = 'https://maven.blamejared.com' }
     maven { url = 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/' }
     maven { url = 'https://raw.githubusercontent.com/mortuusars/resources/main/maven/' }
@@ -36,15 +36,15 @@ dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
-    include(api('dev.ryanhcode.sable-companion:sable-companion-fabric-26.3:1.6.0-port.1+mc26.3'))
-    include(api('foundry.veil:veil-fabric:4.3.2-port.1+mc26.3'))
+    include(api('dev.ryanhcode.sable-companion:sable-companion-fabric-26.4:1.6.0-port.1+mc26.4'))
+    include(api('foundry.veil:veil-fabric:4.3.2-port.1+mc26.4'))
     include(implementation('org.apache.maven:maven-artifact:3.9.11'))
     include(implementation('at.yawk.lz4:lz4-java:1.11.0'))
 
-    // Original optional integration APIs remain compile-only until their own 26.3 ports exist.
+    // Original optional integration APIs remain compile-only until their own 26.4 ports exist.
     // Keeping these sources enabled makes API migration failures visible during compilation.
-    compileOnly('maven.modrinth:sodium:mc26.3-0.9.2-fabric') { transitive = false }
-    compileOnly('maven.modrinth:iris:1.11.7+26.3-fabric') { transitive = false }
+    compileOnly('maven.modrinth:sodium:mc26.4-0.9.4-fabric') { transitive = false }
+    compileOnly('maven.modrinth:iris:1.12.4+26.4-fabric') { transitive = false }
     compileOnly 'maven.modrinth:distanthorizons:2.2.1-a-1.21.1'
     compileOnly 'maven.modrinth:sodium-extras:fabric-1.21.1-1.0.8'
     compileOnly files(layout.buildDirectory.file('compile-api/shouldersurfing-api.jar'))
@@ -90,8 +90,8 @@ processResources {
         license: 'PolyForm Shield License 1.0.0', issues: 'https://github.com/ryanhcode/sable/issues',
         java_version: '25', minecraft_version: minecraft_version,
         fabric_loader_version: fabric_loader_version, fabric_version: fabric_version,
-        veil_version: '4.3.2-port.1+mc26.3', sodium_version: '0.9.2+mc26.3',
-        sable_companion_version: '1.6.0-port.1+mc26.3'
+        veil_version: '4.3.2-port.1+mc26.4', sodium_version: '0.9.4+mc26.4',
+        sable_companion_version: '1.6.0-port.1+mc26.4'
     ]
     inputs.properties(properties)
     filesMatching(['fabric.mod.json', '*.mixins.json', 'pack.mcmeta']) { expand properties }
