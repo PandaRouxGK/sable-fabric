@@ -6,11 +6,13 @@ import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.arguments.coordinates.Vec3Argument;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.Arrays;
@@ -21,12 +23,25 @@ import java.util.function.Predicate;
 
 import static net.minecraft.commands.arguments.coordinates.WorldCoordinate.ERROR_EXPECTED_DOUBLE;
 
-public class Vec3ArgumentAbsolute implements ArgumentType<Vec3>
-{
-    public static Vec3ArgumentAbsolute vec3() {
-        return new Vec3ArgumentAbsolute();
-    }
+/**
+ * Three absolute coordinates. Relative and local prefixes are not accepted.
+ */
+public class Vec3ArgumentAbsolute implements SerializableArgument.ContextFree<Vec3> {
+    public static final Vec3ArgumentAbsolute INSTANCE = new Vec3ArgumentAbsolute();
+    public static final SerializableArgument.Type<Vec3ArgumentAbsolute> TYPE = SerializableArgument.singletonType(INSTANCE);
+    public static final SimpleCommandExceptionType ERROR_INCOMPLETE =
+            new SimpleCommandExceptionType(Component.literal("Expected 3 absolute coordinates"));
     private static final Collection<String> EXAMPLES = Arrays.asList("0 0 0");
+
+    public static ArgumentType<Vec3> vec3() {
+        return INSTANCE.toBrigadier();
+    }
+
+    @Override
+    public SerializableArgument.Type<Vec3ArgumentAbsolute> type() {
+        return TYPE;
+    }
+
     @Override
     public Vec3 parse(StringReader stringReader) throws CommandSyntaxException {
         int i = stringReader.getCursor();
@@ -40,11 +55,11 @@ public class Vec3ArgumentAbsolute implements ArgumentType<Vec3>
                 return new Vec3(worldCoordinate,worldCoordinate2,worldCoordinate3);
             } else {
                 stringReader.setCursor(i);
-                throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(stringReader);
+                throw ERROR_INCOMPLETE.createWithContext(stringReader);
             }
         } else {
             stringReader.setCursor(i);
-            throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(stringReader);
+            throw ERROR_INCOMPLETE.createWithContext(stringReader);
         }
     }
     private double parseDouble(StringReader stringReader) throws CommandSyntaxException
@@ -63,28 +78,25 @@ public class Vec3ArgumentAbsolute implements ArgumentType<Vec3>
         }
     }
 
-    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> commandContext, SuggestionsBuilder suggestionsBuilder) {
-        if (!(commandContext.getSource() instanceof SharedSuggestionProvider)) {
-            return Suggestions.empty();
-        } else {
-            String string = suggestionsBuilder.getRemaining();
-            List<String> list = Lists.newArrayList();
-            Predicate<String> predicate = Commands.createValidator(this::parse);
-            String[] strings = Strings.isNullOrEmpty(string)? new String[0] : string.split(" ");
+    @Override
+    public CompletableFuture<Suggestions> listSuggestions(final CommandContext<? extends SuggestionContext> commandContext, final SuggestionsBuilder suggestionsBuilder) {
+        String string = suggestionsBuilder.getRemaining();
+        List<String> list = Lists.newArrayList();
+        Predicate<String> predicate = Commands.createValidator(this::parse);
+        String[] strings = Strings.isNullOrEmpty(string)? new String[0] : string.split(" ");
 
-            for (int i = 3; i > strings.length; i--) {
-                StringBuilder s = new StringBuilder();
-                for (int j = 0; j < i; j++) {
-                    s.append(j < strings.length ? strings[j] : "0");
-                    if(j < i-1)
-                        s.append(" ");
-                }
-                if(!predicate.test(s.toString()) && i == 3)
-                    break;
-                list.add(s.toString());
+        for (int i = 3; i > strings.length; i--) {
+            StringBuilder s = new StringBuilder();
+            for (int j = 0; j < i; j++) {
+                s.append(j < strings.length ? strings[j] : "0");
+                if(j < i-1)
+                    s.append(" ");
             }
-            return SharedSuggestionProvider.suggest(list,suggestionsBuilder);
+            if(!predicate.test(s.toString()) && i == 3)
+                break;
+            list.add(s.toString());
         }
+        return SuggestionContext.suggest(list, suggestionsBuilder);
     }
 
     @Override

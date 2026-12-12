@@ -4,13 +4,13 @@ import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.command.argument.SubLevelSuggestionProvider;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+import net.minecraft.client.multiplayer.ClientSuggestionContext;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
-@Mixin(ClientSuggestionProvider.class)
+@Mixin(ClientSuggestionContext.class)
 public class ClientSuggestionProviderMixin implements SubLevelSuggestionProvider {
     @Shadow
     @Final

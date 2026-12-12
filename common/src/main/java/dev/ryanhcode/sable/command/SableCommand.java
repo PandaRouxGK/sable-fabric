@@ -21,6 +21,7 @@ import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import foundry.veil.api.network.VeilPacketManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandBuildContext;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.*;
@@ -37,7 +38,7 @@ public class SableCommand {
 
     public static void register(final CommandDispatcher<CommandSourceStack> dispatcher, final CommandBuildContext buildContext) {
         final LiteralArgumentBuilder<CommandSourceStack> sableBuilder = Commands.literal("sable")
-                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
+                .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS));
 
         SablePhysicsCommands.register(sableBuilder, buildContext);
         SableSpawnCommands.register(sableBuilder, buildContext);

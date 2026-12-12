@@ -29,7 +29,7 @@ import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.commands.arguments.blocks.BlockStateArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -61,7 +61,7 @@ public class SableSpawnCommands {
         final MinecraftServer server = commandContext.getSource().getServer();
         return SchematicLoader.getSchematics(server).thenCompose(schematics -> {
             final String remaining = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
-            SharedSuggestionProvider.filterResources(schematics, remaining, resourceLocation -> resourceLocation, resourceLocation -> {
+            SuggestionContext.filterResources(schematics, remaining, resourceLocation -> resourceLocation, resourceLocation -> {
                 final String path = resourceLocation.getPath();
                 suggestionsBuilder.suggest(path.substring("schematics/".length(), path.length() - ".nbt".length()));
             });
@@ -95,7 +95,7 @@ public class SableSpawnCommands {
                 .then(Commands.literal("sphere")
                         .then(Commands.argument("radius", IntegerArgumentType.integer(2, 200))
                                 .executes((ctx) -> SableSpawnCommands.spawnSphere(ctx, DEFAULT_SPAWN_BLOCKSTATE, null))
-                                .then(namedSpawnFinale(Commands.argument("block", BlockStateArgument.block(buildContext)),
+                                .then(namedSpawnFinale(Commands.argument("block", BlockStateArgument.block()),
                                         (ctx, name) -> SableSpawnCommands.spawnSphere(ctx, BlockStateArgument.getBlock(ctx, "block").getState(), name)))))
 
                 .then(Commands.literal("schematic")
@@ -114,18 +114,18 @@ public class SableSpawnCommands {
                 .then(Commands.literal("grid")
                         .then(Commands.argument("sideLength", IntegerArgumentType.integer(1, 32))
                                 .executes((ctx) -> SableSpawnCommands.spawnGrid(ctx, DEFAULT_SPAWN_BLOCKSTATE, null))
-                                .then(namedSpawnFinale(Commands.argument("block", BlockStateArgument.block(buildContext)),
+                                .then(namedSpawnFinale(Commands.argument("block", BlockStateArgument.block()),
                                         (ctx, name) -> SableSpawnCommands.spawnGrid(ctx, BlockStateArgument.getBlock(ctx, "block").getState(), name)))))
 
                 .then(Commands.literal("block")
                         .executes((ctx) -> spawnBlock(ctx, DEFAULT_SPAWN_BLOCKSTATE, null))
-                        .then(namedSpawnFinale(Commands.argument("block", BlockStateArgument.block(buildContext)),
+                        .then(namedSpawnFinale(Commands.argument("block", BlockStateArgument.block()),
                                 (ctx, name) -> spawnBlock(ctx, BlockStateArgument.getBlock(ctx, "block").getState(), name))))
 
                 .then(Commands.literal("platform")
                         .then(Commands.argument("size", IntegerArgumentType.integer(1, 32))
                                 .executes((ctx) -> SableSpawnCommands.spawnPlatform(ctx, DEFAULT_SPAWN_BLOCKSTATE, null))
-                                .then(namedSpawnFinale(Commands.argument("block", BlockStateArgument.block(buildContext)),
+                                .then(namedSpawnFinale(Commands.argument("block", BlockStateArgument.block()),
                                         (ctx, name) -> SableSpawnCommands.spawnPlatform(ctx, BlockStateArgument.getBlock(ctx, "block").getState(), name)))))
         );
 
