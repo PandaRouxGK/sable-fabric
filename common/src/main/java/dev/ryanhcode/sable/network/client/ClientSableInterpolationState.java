@@ -8,6 +8,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.ApiStatus;
+import org.joml.Vector3dc;
 
 import java.util.function.Consumer;
 
@@ -90,6 +91,19 @@ public class ClientSableInterpolationState {
     public void receiveSnapshot(final ClientSubLevel clientSubLevel, final int gameTick, final Pose3dc data, final PacketReceiveMode packetReceiveMode) {
         this.receivingMode = packetReceiveMode;
         clientSubLevel.getInterpolator().receiveSnapshot(gameTick, data);
+    }
+
+    /**
+     * Receives a snapshot together with the velocities the server computed for it.
+     */
+    public void receiveSnapshot(final ClientSubLevel clientSubLevel, final int gameTick, final Pose3dc data,
+                                 final Vector3dc linearVelocity, final Vector3dc angularVelocity,
+                                 final PacketReceiveMode packetReceiveMode) {
+        this.receivingMode = packetReceiveMode;
+        clientSubLevel.getInterpolator().receiveSnapshot(gameTick, data);
+        if (linearVelocity != null && angularVelocity != null) {
+            clientSubLevel.setLatestNetworkedVelocity(linearVelocity, angularVelocity);
+        }
     }
 
     @ApiStatus.Internal

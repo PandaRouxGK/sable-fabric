@@ -109,7 +109,9 @@ public final class ClientboundSableSnapshotDualPacket implements SableUDPPacket,
             }
 
             ((ClientSubLevelContainer) container).getInterpolation()
-                    .receiveSnapshot(clientSubLevel, this.interpolationTick, entry.pose, packetReceiveMode);
+                    .receiveSnapshot(clientSubLevel, this.interpolationTick, entry.pose,
+                            new org.joml.Vector3d(entry.linearVelocity), new org.joml.Vector3d(entry.angularVelocity),
+                            packetReceiveMode);
         }
     }
 

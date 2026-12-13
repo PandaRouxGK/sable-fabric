@@ -355,6 +355,26 @@ public class ClientSubLevel extends SubLevel implements ClientSubLevelAccess {
         return this.interpolator;
     }
 
+    /**
+     * The latest linear velocity the server sent for this sub-level, in m/s. Not interpolated.
+     */
+    public Vector3dc getLatestNetworkedVelocity() {
+        return this.latestNetworkedVelocity;
+    }
+
+    /**
+     * The latest angular velocity the server sent for this sub-level, in rad/s. Not interpolated.
+     */
+    public Vector3dc getLatestNetworkedAngularVelocity() {
+        return this.latestNetworkedAngularVelocity;
+    }
+
+    @ApiStatus.Internal
+    public void setLatestNetworkedVelocity(final Vector3dc linearVelocity, final Vector3dc angularVelocity) {
+        this.latestNetworkedVelocity.set(linearVelocity);
+        this.latestNetworkedAngularVelocity.set(angularVelocity);
+    }
+
     @Override
     public String toString() {
         return "ClientSubLevel" + super.toString();
