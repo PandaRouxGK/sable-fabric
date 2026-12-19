@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.chunk.RenderSectionRegion;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.CardinalLighting;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LevelLightEngine;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -85,12 +87,21 @@ public record PlotSectionMesh(SectionPos section, Map<ChunkSectionLayer, List<Ve
                 final FluidState fluid = state.getFluidState();
                 if (!fluid.isEmpty()) fluids.tesselate(region, pos,
                         (layer, x, y, z, quad, tintColor, brightness, lightCoords) -> {
+                            // Fluid quads carry no MaterialInfo, so putBakedQuad cannot read light emission from them.
+                            // Emit the same four vertices vanilla SectionBufferBuilder.addFluidQuad would store.
                             final Capture capture = captures.computeIfAbsent(layer, ignored -> new Capture()).directional(false);
-                            final QuadInstance instance = new QuadInstance();
-                            instance.setColor(tintColor);
-                            instance.setBrightness((short) brightness);
-                            instance.setLightCoords(lightCoords);
-                            capture.putBakedQuad(viewPose(x, y, z), quad, instance);
+                            final Vector3fc normal = quad.direction().getUnitVec3f();
+                            final int color = ARGB.scaleRGB(tintColor, brightness);
+                            for (int i = 0; i < 4; i++) {
+                                final Vector3fc p = quad.position(i);
+                                final long uv = quad.packedUV(i);
+                                capture.addVertex(p.x() + x, p.y() + y, p.z() + z)
+                                        .setColor(color)
+                                        .setUv(UVPair.unpackU(uv), UVPair.unpackV(uv))
+                                        .setLight(lightCoords)
+                                        .setOverlay(OverlayTexture.NO_OVERLAY)
+                                        .setNormal(normal.x(), normal.y(), normal.z());
+                            }
                         }, state, fluid);
                 if (state.getRenderShape() == RenderShape.MODEL) {
                     final boolean opaque = ModelBlockRenderer.forceOpaque(minecraft.options.cutoutLeaves().get(), state);
