@@ -4,4 +4,4 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-rootProject.name = "sable-companion-fabric-26.4"
+rootProject.name = "sable-companion-fabric-26.4.1"
