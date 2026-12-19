@@ -90,7 +90,17 @@ public class ServerLevelPlot extends LevelPlot {
         final Level level = subLevel.getLevel();
         final LevelLightEngine parentLightEngine = level.getLightEngine();
         final ChunkSource chunkSource = level.getChunkSource();
-        this.lightEngine = new LevelLightEngine(chunkSource, parentLightEngine.blockEngine != null, parentLightEngine.skyEngine != null);
+        // The parent light engine fields can be cleared by light replacement mods (ScalableLux
+        // installs a StarLight engine and nulls blockEngine/skyEngine). Do not rely on them:
+        // a server level always has block light and sky light follows the dimension type.
+        final boolean hasBlockLight = true;
+        final boolean hasSkyLight = level.dimensionType().hasSkyLight();
+        if (hasBlockLight != (parentLightEngine.blockEngine != null) || hasSkyLight != (parentLightEngine.skyEngine != null)) {
+            Sable.LOGGER.info("Corrected SubLevel light engine flags from parent engine (block: {}->{}, sky: {}->{})",
+                    parentLightEngine.blockEngine != null, hasBlockLight,
+                    parentLightEngine.skyEngine != null, hasSkyLight);
+        }
+        this.lightEngine = new LevelLightEngine(chunkSource, hasBlockLight, hasSkyLight);
     }
 
     /**
